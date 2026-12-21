@@ -16,6 +16,7 @@ body{display:flex;align-items:center;justify-content:center;touch-action:manipul
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
 .pix{image-rendering:pixelated}
 #mute{position:absolute;right:1.2%;bottom:2.4%;width:5.5cqw;height:5.5cqw;min-width:28px;min-height:28px;border:0.5cqw solid var(--ink);background:var(--cream);font-size:2.4cqw;cursor:pointer;padding:0;line-height:1;z-index:3}
+#smashBtn{position:absolute;right:8.5%;bottom:2.4%;height:5.5cqw;min-height:28px;padding:0 1.6cqw;border:0.5cqw solid var(--ink);background:var(--gold);font-family:var(--px);font-size:1.5cqw;cursor:pointer;z-index:3;display:none}
 #dlg{position:absolute;left:2%;right:2%;top:3%;min-height:27%;display:none;gap:2cqw;align-items:center;background:var(--cream);border:0.6cqw solid var(--ink);box-shadow:0 0.6cqw 0 rgba(0,0,0,.35);padding:1.6cqw 2cqw;z-index:2}
 #dlg.show{display:flex}
 #dlgPic{width:13cqw;height:13cqw;flex:none;border:0.5cqw solid var(--ink)}
@@ -35,7 +36,7 @@ h1{font-size:clamp(20px,4.6vw,32px);line-height:1.35;margin:14px 0 10px}
 h2{font-size:clamp(16px,3.4vw,22px);line-height:1.4;margin:12px 0}
 .hero{width:120px;height:120px;border:4px solid var(--ink);margin:6px auto 0;display:block}
 p{font-size:11px;line-height:2}
-.how{font-size:10px;line-height:2.1;text-align:left;background:#fff;border:3px solid var(--ink);padding:10px 14px;margin:14px 0 20px}
+.how{font-size:9px;line-height:2;text-align:left;background:#fff;border:3px solid var(--ink);padding:10px 14px;margin:14px 0 20px}
 button.big{font-family:var(--px);font-size:14px;border:4px solid var(--ink);padding:14px 22px;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 5px 0 var(--ink)}
 button.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 .hint{font-size:9px;opacity:.6;margin-top:16px;line-height:1.8}
@@ -70,6 +71,7 @@ button.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
   <canvas id="game" width="640" height="360"></canvas>
   <div id="dlg"><img id="dlgPic" class="pix" alt=""><div id="dlgBody"><div id="dlgName"></div><div id="dlgText"></div></div><div id="dlgNext">&#9660;</div></div>
   <button id="mute" title="Sound on or off" aria-label="Toggle sound">&#9834;</button>
+  <button id="smashBtn" aria-label="Smash">SMASH</button>
 </div>
 
 <div id="title" class="overlay show"><div class="card">
@@ -78,10 +80,17 @@ button.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
   <h1>PAT'S NINJA QUEST</h1>
   <img class="hero pix" id="heroPic" alt="Pat">
   <div class="how">
-    TAP or SPACE to jump.<br>
-    Tap again in the air to double jump.<br>
-    Grab iced coffee and shuttlecocks.<br>
-    Pat the good dogs. Dodge the flops.
+    <b>KEYBOARD</b><br>
+    SPACE / W / UP &nbsp;jump (press again in the air to double jump)<br>
+    A D / LEFT RIGHT &nbsp;move<br>S / DOWN &nbsp;drop fast<br>
+    E (or Shift) &nbsp;SMASH: fire a shuttlecock<br><br>
+    <b>TOUCH</b><br>
+    Tap to jump &middot; SMASH button bottom right<br><br>
+    <b>HOW IT WORKS</b><br>
+    Angry red eyebrows = enemy. Jump on them or smash them.<br>
+    Grab iced coffee and local treats. Shuttlecocks refill SMASH.<br>
+    Friendly animals (with a heart) give you a heart back.<br>
+    Your teammates cheer from the back lane. They never hurt.
   </div>
   <button class="big" id="startBtn">PRESS START</button>
   <div class="hint">Sound on is best. Turn your phone sideways.</div>
@@ -106,14 +115,14 @@ button.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
   <div class="kpis">
     <div class="kpi"><b id="kStamps">11</b><small>PASSPORT STAMPS</small></div>
     <div class="kpi"><b id="kCoffee">0</b><small>ICED COFFEES</small></div>
-    <div class="kpi"><b id="kShuttle">0</b><small>SHUTTLE&shy;COCKS</small></div>
+    <div class="kpi"><b id="kShuttle">0</b><small>LOCAL TREATS</small></div>
     <div class="kpi"><b id="kNinja">0</b><small>NINJAS SPOTTED</small></div>
   </div>
   <div class="bars">
     <h3>CAPTURE RATE BY ASSET</h3>
     <div class="bar"><span>ICED COFFEE</span><div class="track"><div class="fill" id="bCoffee" style="background:#8a5a3b"></div></div><b id="pCoffee">0%</b></div>
     <div class="bar"><span>SHUTTLES</span><div class="track"><div class="fill" id="bShuttle" style="background:#2bb3a3"></div></div><b id="pShuttle">0%</b></div>
-    <div class="bar"><span>GOOD DOGS</span><div class="track"><div class="fill" id="bDog" style="background:#ffb02e"></div></div><b id="pDog">0%</b></div>
+    <div class="bar"><span>ANIMALS</span><div class="track"><div class="fill" id="bDog" style="background:#ffb02e"></div></div><b id="pDog">0%</b></div>
     <div class="bar"><span>BOUNCES</span><div class="track"><div class="fill" id="bBounce" style="background:#e2453c"></div></div><b id="pBounce">0</b></div>
   </div>
   <p class="insight" id="insight"></p>
@@ -177,37 +186,70 @@ function ptextS(s,x,y,c,sc=1,align='left',sh='#14162b'){ ptext(s,x+sc,y+sc,sh,sc
 
 // ---------- sprites from strings ----------
 function sprite(rows,pal){
-  const c=document.createElement('canvas'); c.width=rows[0].length; c.height=rows.length; const x=c.getContext('2d');
-  rows.forEach((row,j)=>[...row].forEach((ch,i)=>{ if(ch!=='.'){ x.fillStyle=pal[ch]; x.fillRect(i,j,1,1); } })); return scale2x(c);
+  // every sprite gets a dark outline so it reads on any background
+  const w=rows[0].length, h=rows.length, on=(i,j)=>j>=0&&j<h&&i>=0&&i<w&&rows[j][i]!=='.';
+  const c=document.createElement('canvas'); c.width=w+2; c.height=h+2; const x=c.getContext('2d');
+  for(let j=-1;j<=h;j++) for(let i=-1;i<=w;i++){
+    if(on(i,j)){ x.fillStyle=pal[rows[j][i]]; x.fillRect(i+1,j+1,1,1); }
+    else if(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)){ x.fillStyle='#1a1420'; x.fillRect(i+1,j+1,1,1); } }
+  return scale2x(c);
 }
 const SP = {
+  // good things
   coffee: sprite(['....G..','...G...','LLLLLLL','.wMMMw.','.wCCCw.','.wCICw.','.wCCCw.','..CCC..'],{G:'#2e9e5b',L:'#ffffff',w:'#cfe6f2',M:'#e0bf98',C:'#8a5a3b',I:'#d9f1ff'}),
   shuttle: sprite(['W.W.W.W','WWWWWWW','.WgWgW.','.WWWWW.','..WgW..','..RRR..','..OOO..','...O...'],{W:'#ffffff',g:'#a7afc2',R:'#e2453c',O:'#f6e7cc'}),
-  dog: sprite(['.E.........','EBB........','BKBB.....T.','BBBBBBBBBT.','NBBBBBBBBB.','..BBBBBBBB.','..B.B..B.B.','..B.B..B.B.'],{E:'#7a4a24',B:'#d99a5b',K:'#1a1a1a',N:'#1a1a1a',T:'#b77a3e'}),
   heart: sprite(['.RR.RR.','RRRRRRR','RRRRRRR','.RRRRR.','..RRR..','...R...'],{R:'#e2453c'}),
   heartE: sprite(['.RR.RR.','R..R..R','R.....R','.R...R.','..R.R..','...R...'],{R:'#ffffff'}),
-  suitcase: sprite(['...DDDD...','...D..D...','RRRRRRRRRR','RrRRRRRRrR','RrRRRRRRrR','RrRRRRRRrR','RRRRRRRRRR','RrRRRRRRrR','RRRRRRRRRR','.K......K.'],{D:'#333',R:'#3d7bd9',r:'#2a5aa8',K:'#222'}),
-  cone: sprite(['...OO...','...OO...','..OOOO..','..WWWW..','..OOOO..','.OOOOOO.','.WWWWWW.','.OOOOOO.','OOOOOOOO','KKKKKKKK'],{O:'#ff7a1a',W:'#ffffff',K:'#333'}),
-  flop: sprite(['KKKKKKKKKKKKK','KWWWWWWWWWWWK','KWRWWWWWWWWWK','KWWRRWWWWWWWK','KWWWWRWWWWWWK','KWWWWWRRWWWWK','KWWWWWWWRWWWK','KWWWWWWWWRWRK','KWWWWWWWWWRRK','KKKKKKKKKKKKK','......P......','......P......','......P......','......P......','......P......','.....PPP.....'],{K:'#14162b',W:'#ffffff',R:'#e2453c',P:'#6b4a2e'}),
-  bug: sprite(['..K......K..','...K....K...','....GGGG....','K.GGGGGGGG.K','.KGgGGGGgGK.','..GGGGGGGG..','K.GgGGGGgG.K','..GGGGGGGG..','.K..K..K..K.'],{K:'#14162b',G:'#3fbf5f',g:'#ffffff'}),
-  deer: sprite(['.A.A.........','..A..........','.DDd.........','DKDD.........','NDDD.........','..DD.........','..DDDDDDDDD..','..DDDDDDDDDt.','..DWDDDDDWD..','..DDDDDDDDD..','..D.D...D.D..','..D.D...D.D..','..D.D...D.D..','..K.K...K.K..'],{A:'#e8d6b0',D:'#b07a45',d:'#8a5a2e',K:'#2a1a10',N:'#2a1a10',W:'#f4e6d0',t:'#f4e6d0'}),
-  scooter: sprite(['.........HH...','.........H....','..SSSS...H....','.SSSSSS..H....','..RRRRRRRH....','..RRRRRRRRRR..','.KK......KK...','KGGK....KGGK..','KGGK....KGGK..','.KK......KK...'],{H:'#555',S:'#5a3a2a',R:'#2bb3a3',K:'#1a1a1a',G:'#999'}),
+  sushi: sprite(['..OOOOOO..','.OoOOOoOO.','OOOOOOOOOO','.WWWWWWWW.','WWWWWWWWWW','.WWWWWWWW.'],{O:'#ff8a5c',o:'#ffc2a3',W:'#fbf7ee'}),
+  senbei: sprite(['..BBBBB..','.BbBBBbB.','BBBBBBBBB','BBbBBBBbB','BBBBBBBBB','.BBBbBBB.','..BBBBB..'],{B:'#d9a05b',b:'#a8702e'}),
+  bao: sprite(['....pp....','..WWpWWW..','.WWWWWWWW.','WWWWWWWWWW','WWWWWWWWWW','.WWWWWWWW.','..GGGGGG..'],{W:'#fbf4e6',p:'#e8d6b8',G:'#9bd17a'}),
+  banhmi: sprite(['.BBBBBBBBBB.','BbBBbBBbBBbB','GgRRGGRRggGG','BBBBBBBBBBBB','.BBBBBBBBBB.'],{B:'#e0a85a',b:'#b87a30',G:'#5fbf5f',g:'#2e9e5b',R:'#e2453c'}),
+  kimbap: sprite(['..KKKK..','.KWWWWK.','KWOYGWWK','KWRGOYWK','KWWYRGWK','.KWWWWK.','..KKKK..'],{K:'#1d2b1d',W:'#fbf7ee',O:'#ff9f3a',Y:'#ffd23f',G:'#4fbf5f',R:'#e2453c'}),
+  croissant: sprite(['....CCCC....','..CCcCCcCC..','.CcCCCCCCcC.','CCC.CCCC.CCC','Cc..cCCc..cC','C...CCCC...C','....cccc....'],{C:'#eba64e',c:'#b86e24'}),
   cheese: sprite(['..........Y.','........YYY.','......YYYYY.','....YYYYYYY.','..YYYYYYYYY.','OOOOOOOOOOOO','OOoOOOOOoOOO','OOOOOoOOOOOO','OoOOOOOOOOoO','OOOOOOOOOOOO'],{Y:'#ffe27a',O:'#ffcf4a',o:'#d9a520'}),
-  cow: sprite(['H.H...........','WWW...........','WKW...........','PPWWWWKKWWWWW.','..WKKWWWWKKWWT','..WKKWWWWWWWW.','..WWWWWKKWWWW.','..WWWWWWWWWWW.','..W.W.....W.W.','..W.W.....W.W.','..K.K.....K.K.'],{H:'#e8d6b0',W:'#ffffff',K:'#1a1a1a',P:'#f2a3b3',T:'#1a1a1a'}),
-  bear: sprite(['.B..B.........','BBBBBB........','BKBBBB........','BBBBBBBBBBBB..','NBBBBBBBBBBBB.','.BBBBBBBBBBBB.','..BBBBBBBBBBB.','..BBBBBBBBBBB.','..BB.BB..BB.BB','..BB.BB..BB.BB'],{B:'#6b4226',K:'#1a1a1a',N:'#1a1a1a'}),
-  taxi: sprite(['.....YYYYYY.......','....YWWYYWWY......','...YWWWYYWWWY.....','..YYYYYYYYYYYYYY..','YYYYYYYYYYYYYYYYYY','YKYKYKYKYKYKYKYKYY','YYYYYYYYYYYYYYYYYY','YYKKKYYYYYYYKKKYYY','..KGK.......KGK...','...K.........K....'],{Y:'#ffcf1a',W:'#9fd6ff',K:'#1a1a1a',G:'#999'}),
-  jelly: sprite(['..PPPPP..','.PPPPPPP.','PPKPPPKPP','PPPPPPPPP','P.P.P.P.P','P.P.P.P.P','.P.P.P.P.','.P.P.P.P.','P.P.P.P.P'],{P:'#ff8fd1',K:'#5a1f45'}),
-  puffer: sprite(['..Y.Y.Y....','.YYYYYYY...','YYYYYYYYY.T','YKYYYYYYYTT','OYYYYYYYYYT','YYYYYYYYY.T','.YYYYYYY...','..Y.Y.Y....'],{Y:'#ffd23f',K:'#1a1a1a',O:'#e2453c',T:'#f0a020'}),
-  crab: sprite(['C..........C','CC........CC','.CC.K..K.CC.','..CCCCCCCC..','.CCCCCCCCCC.','C.C.C..C.C.C','..C......C..'],{C:'#e2453c',K:'#1a1a1a'}),
+  choc: sprite(['RRRRRRDDDDD','RRRWRRDdDdD','RRWWWRDDDDD','RRRWRRDdDdD','RRRRRRDDDDD'],{R:'#e2453c',W:'#ffffff',D:'#6b3a1e',d:'#8a5030'}),
+  pizza: sprite(['CCCCCCCCC','CYYRYYYRC','.YYYYYYY.','.YRYYRYY.','..YYYYY..','..YYRYY..','...YYY...','....Y....'],{C:'#c98a3a',Y:'#ffd860',R:'#e2453c'}),
+  maple: sprite(['....R....','..R.R.R..','..RRRRR..','RRRRRRRRR','.RRRRRRR.','..RRRRR..','.R..R..R.','....R....','....R....'],{R:'#e2453c'}),
+  hotdog: sprite(['.BBBBBBBBBB.','BRRRRRRRRRRB','BRYRRYRRYRRB','.BBBBBBBBBB.'],{B:'#e0a85a',R:'#c9503a',Y:'#ffd23f'}),
+  shell: sprite(['...PPP...','..PpPpP..','.PpPpPpP.','PpPpPpPpP','PPPPPPPPP','..PPPPP..'],{P:'#ffb1c8',p:'#ffd9e4'}),
+  // friendly animals
+  dog: sprite(['.E.........','EBB........','BKBB.....T.','BBBBBBBBBT.','NBBBBBBBBB.','..BBBBBBBB.','..B.B..B.B.','..B.B..B.B.'],{E:'#7a4a24',B:'#d99a5b',K:'#1a1a1a',N:'#1a1a1a',T:'#b77a3e'}),
+  deer: sprite(['.A.A.........','..A..........','.DDd.........','DKDD.........','NDDD.........','..DD.........','..DDDDDDDDD..','..DDDDDDDDDt.','..DWDDDDDWD..','..DDDDDDDDD..','..D.D...D.D..','..D.D...D.D..','..K.K...K.K..'],{A:'#e8d6b0',D:'#b07a45',d:'#8a5a2e',K:'#2a1a10',N:'#2a1a10',W:'#f4e6d0',t:'#f4e6d0'}),
+  cow: sprite(['H.H...........','WWW...........','WKW...........','PPWWWWKKWWWWW.','..WKKWWWWKKWWT','..WKKWWWWWWWW.','..WWWWWKKWWWW.','..WWWWWWWWWWW.','..W.W.....W.W.','..K.K.....K.K.'],{H:'#e8d6b0',W:'#ffffff',K:'#1a1a1a',P:'#f2a3b3',T:'#1a1a1a'}),
+  cat: sprite(['.O....O...','.OO..OO...','.OOOOOO...','.OGOOGO...','.OOpOOO..O','..OOOO..O.','.OOOOOOOO.','.OOOOOOOO.','.O.O..O.O.'],{O:'#f0a040',G:'#3a8a3a',p:'#f28aa0'}),
+  pigeon: sprite(['..GG......','.GKGG.....','YGGGGG....','..GGGGGGG.','..GgGGGGGG','...GGGGGG.','....Y..Y..','...YY.YY..'],{G:'#9aa3b5',g:'#6fbf9f',Y:'#ff9f3a',K:'#1a1a1a'}),
+  beaver: sprite(['.BBB........','BKBBB.......','BBBBBBBBB...','WBBBBBBBBTTT','WBBBBBBBBTTT','.BBBBBBBB.TT','.B.B..B.B...'],{B:'#9a6438',K:'#1a1a1a',W:'#ffffff',T:'#5a3a22'}),
+  turtle: sprite(['....GGGG....','..GgGGgGG...','.GGGgGGgGG..','GGgGGGgGGGSS','SGGGGGGGGGSK','.S.S...S.S..'],{G:'#4f9a58',g:'#2e6a38',S:'#b9d98a',K:'#1a1a1a'}),
+  // enemies: anything with angry red eyebrows hurts
+  cookie: sprite(['...CCCCC.....','.CCCCCCCC....','.CCcCCCCC....','CCrrCCCrrCC..','CCWKCCCKWCCC.','CCWKCCCKWCcC.','CCCCCCCCCCCC.','CCcCKKKKCCCC.','.CCCCCCCCcC..','..CCCCCCCC...','..KK....KK...'],{C:'#d9a05b',c:'#5a3418',r:'#e2453c',W:'#ffffff',K:'#1a1210'}),
+  bot: sprite(['....R.....','....K.....','.GGGGGGG..','GGGGGGGGG.','GKKKGKKKG.','GKKKKKKKG.','GGGGGGGGG.','GGrrrrrGG.','.GGGGGGG..','..B...B...','.BB..BB...'],{G:'#a7b0c0',K:'#14162b',R:'#ff6a5a',r:'#e2453c',B:'#4a5060'}),
+  bug: sprite(['..K......K..','...K....K...','....GGGG....','K.GrGGGGrG.K','.KGWKGGKWGK.','..GGGGGGGG..','K.GGGGGGGG.K','..GGGGGGGG..','.K..K..K..K.'],{K:'#14162b',G:'#3fbf5f',r:'#e2453c',W:'#ffffff'}),
+  budget: sprite(['..O....O....O.','.OYO..OYO..OYO','OYYYOOYYYOOYYO','GGGGGGGGGGGGGG','GrrgggddgggrrG','GWKgggdgggKWgG','GggggddddggggG','GgggggggdggggG','GggKKKddgggggG','GGGGGGGGGGGGGG'],{O:'#ff6a1a',Y:'#ffd23f',G:'#3a9a5a',g:'#8fe0a0',d:'#2e7a48',r:'#e2453c',W:'#ffffff',K:'#14162b'}),
+  ghost: sprite(['K............','.K...........','..GGGGGGGGGG.','..GrrGGGGrrG.','..GKWGGGGWKG.','..GGGGGGGGGG.','...GGGGGGGG..','....KKKKKKK..','....K.....K..','...KK.....KK.'],{G:'#cfe8ff',r:'#e2453c',W:'#ffffff',K:'#14162b'}),
+  algo: sprite(['...RRRRR...','...rRRRr...','...WKRKW...','...RRRRR...','...RKKKR...','RRRRRRRRRRR','.RRRRRRRRR.','..RRRRRRR..','...RRRRR...','....RRR....','.....R.....'],{R:'#ff4a4a',r:'#8a0f14',W:'#ffffff',K:'#14162b'}),
+  utm: sprite(['..PPP...........','.PrrrP..........','.PPKWP..........','RRPPPP....PPPP..','..PppPP..PPppPP.','.PP..pPPPPp..pPP','.P....pPPp....pP'],{P:'#8a4fd8',p:'#c9a4ff',r:'#e2453c',W:'#ffffff',K:'#14162b',R:'#ff6a8a'}),
+  wall: sprite(['BBBBmBBBBmBB','mmmmmmmmmmmm','BBmBBBBmBBBB','BrrrBBBBrrrB','BWKWBBBBWKWB','BBBBBBBBBBBB','mmmmmmmmmmmm','BBBBKKKKBBmB','mmmmmmmmmmmm','BBmBBBBmBBBB','mmmmmmmmmmmm','BBBBmBBBBmBB','mmmmmmmmmmmm','BBmBBBBmBBBB'],{B:'#c8553a',m:'#8a3a28',r:'#ffd23f',W:'#ffffff',K:'#14162b'}),
+  email: sprite(['EEEEEEEEEEEER','EeEEEEEEEEeRR','EEeEEEEEEeEER','ErreEEEEerrEE','EKKEeEEeEKKEE','EEEEEeeEEEEEE','EEEEEEEEEEEEE','EEEEEEEEEEEEE'],{E:'#f4f4f4',e:'#a8afbf',r:'#e2453c',K:'#14162b',R:'#ff3a3a'}),
+  jelly: sprite(['..PPPPP..','.PrPPPrP.','PPKPPPKPP','PPPPPPPPP','P.P.P.P.P','P.P.P.P.P','.P.P.P.P.','.P.P.P.P.','P.P.P.P.P'],{P:'#ff8fd1',r:'#c0102a',K:'#5a1f45'}),
+  puffer: sprite(['..Y.Y.Y....','.YYYYYYY...','YrrYYYYYY.T','YKYYYYYYYTT','OYYYYYYYYYT','YYYYYYYYY.T','.YYYYYYY...','..Y.Y.Y....'],{Y:'#ffd23f',r:'#e2453c',K:'#1a1a1a',O:'#e2453c',T:'#f0a020'}),
+  crab: sprite(['C..........C','CC..r..r..CC','.CC.K..K.CC.','..CCCCCCCC..','.CCCCCCCCCC.','C.C.C..C.C.C','..C......C..'],{C:'#e2453c',r:'#7a0a10',K:'#1a1a1a'}),
 };
-const OBS = { suitcase:{}, cone:{}, flop:{}, bug:{}, deer:{}, scooter:{}, cheese:{}, cow:{}, bear:{}, taxi:{}, jelly:{float:true}, puffer:{float:true}, crab:{} };
+// float: hovers and bobs, fly: crosses at head height, hop: bounces along
+const OBS = {
+  cookie:{name:'COOKIE REJECTOR',walk:14}, bot:{name:'BOT TRAFFIC',hop:true,walk:10}, bug:{name:'TRACKING BUG',walk:18},
+  budget:{name:'BUDGET BURNER',float:true}, ghost:{name:'GHOST CONVERSION',float:true}, algo:{name:'THE ALGORITHM',float:true},
+  utm:{name:'BROKEN UTM',walk:22}, wall:{name:'API LIMIT'}, email:{name:'LAST-MINUTE REQUEST',fly:true,walk:30},
+  jelly:{name:'JELLYFISH',float:true}, puffer:{name:'PUFFERFISH',float:true}, crab:{name:'CRAB',walk:10},
+};
 for(const k in OBS){ OBS[k].s=SP[k]; OBS[k].w=SP[k].w; OBS[k].h=SP[k].h; }
+const PETS={dog:'GOOD DOG!',deer:'HELLO DEER!',cat:'HI KITTY!',pigeon:'COO COO!',cow:'MOO!',beaver:'HEY BEAVER!',turtle:'TURTLE HIGH FIVE!'};
+const TREATS={sushi:'SUSHI!',senbei:'DEER CRACKER!',bao:'BAO!',banhmi:'BANH MI!',kimbap:'KIMBAP!',croissant:'CROISSANT!',cheese:'SWISS CHEESE!',choc:'SWISS CHOCOLATE!',pizza:'PIZZA!',maple:'MAPLE!',hotdog:'HOT DOG!',shell:'SEASHELL!'};
 
 // ---------- characters ----------
 // hs: hair style, ts: outfit. "line" is what each ninja shouts when Pat runs past.
 const PEOPLE = {
   pat:       {name:'PAT', hair:'#1b1516', hs:'long', skin:'#d9a27c', top:'#1f2a4d', ts:'buttons', pants:'#3d5a8a', band:'#e2453c', racket:true, fem:true},
-  efe:       {name:'EFE', role:'YOUR SECRET NINJA', hair:'#3a281e', hs:'swept', skin:'#efc3a0', top:'#1c1c24', ts:'ninja', pants:'#1c1c24', shoes:'#444444', band:'#14162b'},
+  efe:       {name:'EFE', role:'YOUR SECRET NINJA', hair:'#3a281e', hs:'swept', skin:'#efc3a0', top:'#1c1c24', ts:'ninja', pants:'#1c1c24', shoes:'#444444'},
   john:      {name:'JOHN', role:'THE BOSS', hair:'#d6b47c', hs:'swept', skin:'#f0c09a', beard:'stubble', top:'#2a2a2a'},
   fee:       {name:'FEE', role:'HR & MANAGER', hair:'#2a1d1a', hs:'long', skin:'#dca27f', top:'#262626', pants:'#262626', shoes:'#555555', fem:true, lips:'#b8404a'},
   dulce:     {name:'DULCE', hair:'#151112', hs:'bob', skin:'#dba985', top:'#1a1a1a', fem:true, lips:'#b8404a', faceW:14},
@@ -325,19 +367,23 @@ function drawPortrait(key,idx){
   g.forEach((col,i)=>{ const v=parseInt(col.slice(1),16); img.data[i*4]=v>>16; img.data[i*4+1]=(v>>8)&255; img.data[i*4+2]=v&255; img.data[i*4+3]=255; });
   x.putImageData(img,0,0); return c.toDataURL();
 }
-const portraits={}; Object.keys(PEOPLE).forEach((k,i)=>portraits[k]=drawPortrait(k,i));
+const portraits={}, portraitImg={}; Object.keys(PEOPLE).forEach((k,i)=>{ portraits[k]=drawPortrait(k,i); portraitImg[k]=new Image(); portraitImg[k].src=portraits[k]; });
 
 // Characters are drawn in real pixels: 24x44, feet at (x,y) on the 320x180 grid.
+const charB=document.createElement('canvas'); charB.width=64; charB.height=80; const charX=charB.getContext('2d');
+const charSC=document.createElement('canvas'); charSC.width=64; charSC.height=80; const charS=charSC.getContext('2d');
+let outlineCol='#14162b';
 function drawChar(key,x,y,mode,t,o={}){
-  const L=PEOPLE[key], m=ctx.getTransform(); ctx.setTransform(1,0,0,1,m.e,m.f);
-  const ox=Math.round(x*2)-12, oy=Math.round(y*2)-44;
+  const L=PEOPLE[key], m=ctx.getTransform(), X=charX; X.clearRect(0,0,64,80);
+  const gx=Math.round(x*2)-12, gy=Math.round(y*2)-44, ox=16, oy=24;
   const f = mode==='run' ? Math.floor(t*12)%4 : 0;
   const lift = mode==='run' ? (f%2===0?-2:0) : mode==='cheer' ? (Math.floor(t*4)%2===0?-4:0) : 0;
-  const P=(px,py,w,h,c)=>{ ctx.fillStyle=c; ctx.fillRect(ox+px,oy+py,w,h); };
+  const P=(px,py,w,h,c)=>{ X.fillStyle=c; X.fillRect(ox+px,oy+py,w,h); };
   const B=(px,py,w,h,c)=>P(px,py+lift,w,h,c);
   const sk=L.skin, skD=shade(sk,-28), hair=L.hair, hairD=shade(hair,-22), hairL=shade(hair,40), top=L.top, topD=shade(top,-32);
   const pants=L.pants||'#34445f', pantsD=shade(pants,-26), shoes=mode==='swim'?'#ffb02e':(L.shoes||'#f2f2f2'), ink='#1a1420', hs=L.hs;
-  if(o.shadow!==false){ ctx.fillStyle='rgba(0,0,0,.2)'; ctx.fillRect(ox+3,Math.round((o.groundY??y)*2)-1,18,2); }
+  ctx.setTransform(1,0,0,1,m.e,m.f);
+  if(o.shadow!==false){ ctx.fillStyle='rgba(0,0,0,.2)'; ctx.fillRect(gx+3,Math.round((o.groundY??y)*2)-1,18,2); }
   // hair that falls behind the body
   if(hs==='long'||hs==='dreads'){ B(2,5,20,25,hair); B(3,30,18,2,hairD); if(L.hairL) B(2,22,20,8,L.hairL); }
   if(hs==='bob') B(2,5,20,14,hair);
@@ -393,13 +439,16 @@ function drawChar(key,x,y,mode,t,o={}){
   if(L.glasses){ const g='#111'; for(const gx of [6,13]){ B(gx,10,5,1,g); B(gx,13,5,1,g); B(gx,10,1,4,g); B(gx+4,10,1,4,g); } B(11,11,2,1,g); }
   B(11,14,2,1,skD); B(6,14,2,1,'rgba(240,110,110,.45)'); B(16,14,2,1,'rgba(240,110,110,.45)');
   if(L.beard==='full'){ B(5,13,2,5,bc); B(17,13,2,5,bc); B(6,16,12,3,bc); B(8,19,8,1,bc); B(9,15,6,1,bc); }
-  if(L.beard==='stubble'){ ctx.globalAlpha=.35; B(5,14,2,4,bc); B(17,14,2,4,bc); B(6,16,12,3,bc); B(9,15,6,1,bc); ctx.globalAlpha=1; }
+  if(L.beard==='stubble'){ X.globalAlpha=.35; B(5,14,2,4,bc); B(17,14,2,4,bc); B(6,16,12,3,bc); B(9,15,6,1,bc); X.globalAlpha=1; }
   if(L.beard==='mous') B(9,15,6,1,bc);
   if(L.beard==='goatee'){ B(9,15,6,1,bc); B(10,18,4,2,bc); }
   B(9,16,6,1,'#7a2a2a'); B(10,16,4,1,'#ffffff'); B(10,17,4,1,'#c0605a');
   if(L.hoops){ B(3,14,1,3,'#d9b44a'); B(20,14,1,3,'#d9b44a'); }
   if(L.band){ B(4,6,16,2,L.band); const w=Math.floor(t*6)%2; B(2,6,2,2,L.band); B(0,7+w,2,2,L.band); B(-2,6+w*2,2,1,L.band); }
   if(o.talk){ const by=-9+lift+(Math.floor(t*3)%2); P(8,by,8,2,'#fff'); P(9,by+2,6,1,'#fff'); P(10,by+3,4,1,'#fff'); P(11,by+4,2,1,'#fff'); }
+  charS.globalCompositeOperation='copy'; charS.drawImage(charB,0,0); charS.globalCompositeOperation='source-in'; charS.fillStyle=outlineCol; charS.fillRect(0,0,64,80); charS.globalCompositeOperation='source-over';
+  for(const [ax,ay] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(charSC,gx-ox+ax,gy-oy+ay);
+  ctx.drawImage(charB,gx-ox,gy-oy);
   ctx.setTransform(m);
 }
 
@@ -461,17 +510,17 @@ const FAR = {
 };
 
 const LEVELS = [
-  {name:'TOKYO, JAPAN', board:'TOKYO JP', stamp:'TOKYO', quip:'KONNICHIWA! MIND THE SUITCASES.', sky:['#6fb0ee','#a9d2f5','#d7e8f8','#fde4ec'], top:'#8cc47a', ground:'#c9b79c', far:'tokyo', mid:'tokyo', period:70, obs:['suitcase','cone','flop'], weather:'sakura'},
-  {name:'NARA, JAPAN', board:'NARA JP', stamp:'NARA', quip:'THE DEER BOW. YOU JUMP.', sky:['#86c8f2','#b6e0f7','#e7f6dc'], top:'#6fae5f', ground:'#b89b74', far:'nara', mid:'nara', period:64, obs:['deer','deer','suitcase']},
-  {name:'HONG KONG', board:'HONG KONG', stamp:'HONG KONG', quip:'HARBOUR LIGHTS AND DIM SUM NIGHTS.', sky:['#141640','#2a2a63','#5a3a7a','#a8517e','#e3728f'], top:'#3e4466', ground:'#545a7a', far:'hk', mid:'hk', period:38, obs:['suitcase','cone','bug','flop']},
-  {name:'HA LONG BAY, VIETNAM', board:'HA LONG BAY VN', stamp:'HA LONG', quip:'WATCH THE SCOOTERS. EGG COFFEE AWAITS.', sky:['#5fbef5','#9fdcff','#e8f8ff'], top:'#88b56b', ground:'#cfa77a', far:'vietnam', mid:'vietnam', period:80, obs:['scooter','scooter','cone']},
-  {name:'SEOUL, SOUTH KOREA', board:'SEOUL KR', stamp:'SEOUL', quip:'ANNYEONG! TOWER IN SIGHT.', sky:['#78b8ff','#b5d8ff','#fff1d6'], top:'#7fb56f', ground:'#c2b49a', far:'seoul', mid:'seoul', period:66, obs:['suitcase','flop','bug','cone']},
-  {name:'PARIS, FRANCE', board:'PARIS FR', stamp:'PARIS', quip:'ICED COFFEE OVER CROISSANTS. MOSTLY.', sky:['#8fb8f5','#c3d7ff','#fbe3d4'], top:'#9a8f80', ground:'#cbbfae', far:'paris', mid:'paris', period:48, obs:['suitcase','flop','cone','bug']},
-  {name:'SWISS ALPS', board:'ZURICH CH', stamp:'SWISS', quip:'FRESH SNOW AND VERY SERIOUS CHEESE.', sky:['#5faef5','#a9d6ff','#eaf6ff'], top:'#ffffff', ground:'#e6edf7', far:'swiss', mid:'swiss', period:50, obs:['cheese','cow','suitcase'], weather:'snow'},
-  {name:'ROME + VATICAN CITY', board:'ROME IT', stamp:'ROMA', quip:'TWO COUNTRIES, ONE SPRINT. CIAO!', sky:['#f59a5b','#ffc47e','#ffe9c2'], top:'#c79d6b', ground:'#d8b98f', far:'rome', mid:'rome', period:44, obs:['scooter','cone','flop']},
-  {name:'CANADIAN ROCKIES', board:'CALGARY CA', stamp:'CANADA', quip:'MAPLE-FLAVOURED CARDIO.', sky:['#7cc2ff','#b8e0ff','#fff0d9'], top:'#c96a2c', ground:'#8e6e4f', far:'canada', mid:'canada', period:46, obs:['bear','suitcase','bug'], weather:'leaves'},
-  {name:'NEW YORK CITY', board:'NEW YORK US', stamp:'NYC', quip:'LADY LIBERTY IS TRACKING YOUR PACE.', sky:['#5aa8f5','#9fcfff','#dff1ff'], top:'#5c6170', ground:'#7b8090', far:'nyc', mid:'nyc', period:34, obs:['taxi','cone','flop']},
-  {name:'THE DEEP BLUE', board:'SCUBA DIVE', stamp:'DIVE', quip:'TAP TO SWIM UP. AVOID THE JELLIES.', sky:['#2aa3dc','#1679b0','#0d4f80','#06345e'], top:'#d1bb7f', ground:'#e2cf98', far:'sea', mid:'sea', period:54, obs:[], weather:'bubbles', water:true},
+  {name:'TOKYO, JAPAN', board:'TOKYO JP', stamp:'TOKYO', quip:'KONNICHIWA! WATCH OUT FOR BOTS.', sky:['#6fb0ee','#a9d2f5','#d7e8f8','#fde4ec'], top:'#8cc47a', ground:'#c9b79c', far:'tokyo', mid:'tokyo', period:70, obs:['cookie','bot','bug'], treats:['sushi'], pet:'dog', weather:'sakura'},
+  {name:'NARA, JAPAN', board:'NARA JP', stamp:'NARA', quip:'BOW TO THE DEER. STOMP THE BUGS.', sky:['#86c8f2','#b6e0f7','#e7f6dc'], top:'#6fae5f', ground:'#b89b74', far:'nara', mid:'nara', period:64, obs:['cookie','utm','bug'], treats:['senbei'], pet:'deer'},
+  {name:'HONG KONG', board:'HONG KONG', stamp:'HONG KONG', quip:'HARBOUR LIGHTS AND DIM SUM NIGHTS.', sky:['#141640','#2a2a63','#5a3a7a','#a8517e','#e3728f'], top:'#3e4466', ground:'#545a7a', far:'hk', mid:'hk', period:38, obs:['bot','budget','ghost','bug'], treats:['bao'], pet:'cat', dark:true},
+  {name:'HA LONG BAY, VIETNAM', board:'HA LONG BAY VN', stamp:'HA LONG', quip:'EGG COFFEE AWAITS. BANH MI TOO.', sky:['#5fbef5','#9fdcff','#e8f8ff'], top:'#88b56b', ground:'#cfa77a', far:'vietnam', mid:'vietnam', period:80, obs:['utm','budget','cookie'], treats:['banhmi'], pet:'dog'},
+  {name:'SEOUL, SOUTH KOREA', board:'SEOUL KR', stamp:'SEOUL', quip:'ANNYEONG! TOWER IN SIGHT.', sky:['#78b8ff','#b5d8ff','#fff1d6'], top:'#7fb56f', ground:'#c2b49a', far:'seoul', mid:'seoul', period:66, obs:['bot','algo','email','bug'], treats:['kimbap'], pet:'dog'},
+  {name:'PARIS, FRANCE', board:'PARIS FR', stamp:'PARIS', quip:'ICED COFFEE OVER CROISSANTS. MOSTLY.', sky:['#8fb8f5','#c3d7ff','#fbe3d4'], top:'#9a8f80', ground:'#cbbfae', far:'paris', mid:'paris', period:48, obs:['cookie','ghost','email','utm'], treats:['croissant'], pet:'pigeon'},
+  {name:'SWISS ALPS', board:'ZURICH CH', stamp:'SWISS', quip:'CHEESE, CHOCOLATE AND COWS.', sky:['#5faef5','#a9d6ff','#eaf6ff'], top:'#ffffff', ground:'#e6edf7', far:'swiss', mid:'swiss', period:50, obs:['wall','bot','budget'], treats:['cheese','choc'], pet:'cow', weather:'snow'},
+  {name:'ROME + VATICAN CITY', board:'ROME IT', stamp:'ROMA', quip:'TWO COUNTRIES, ONE SPRINT. CIAO!', sky:['#f59a5b','#ffc47e','#ffe9c2'], top:'#c79d6b', ground:'#d8b98f', far:'rome', mid:'rome', period:44, obs:['wall','utm','algo','cookie'], treats:['pizza'], pet:'cat'},
+  {name:'CANADIAN ROCKIES', board:'CALGARY CA', stamp:'CANADA', quip:'MAPLE-FLAVOURED CARDIO.', sky:['#7cc2ff','#b8e0ff','#fff0d9'], top:'#c96a2c', ground:'#8e6e4f', far:'canada', mid:'canada', period:46, obs:['bug','ghost','wall','email'], treats:['maple'], pet:'beaver', weather:'leaves'},
+  {name:'NEW YORK CITY', board:'NEW YORK US', stamp:'NYC', quip:'LADY LIBERTY IS TRACKING YOUR PACE.', sky:['#5aa8f5','#9fcfff','#dff1ff'], top:'#5c6170', ground:'#7b8090', far:'nyc', mid:'nyc', period:34, obs:['algo','email','wall','bot','budget'], treats:['hotdog'], pet:'dog'},
+  {name:'THE DEEP BLUE', board:'SCUBA DIVE', stamp:'DIVE', quip:'SWIM UP AND DOWN. MIND THE JELLIES.', sky:['#2aa3dc','#1679b0','#0d4f80','#06345e'], top:'#d1bb7f', ground:'#e2cf98', far:'sea', mid:'sea', period:54, obs:['jelly','jelly','puffer','crab'], treats:['shell'], pet:'turtle', dark:true, weather:'bubbles', water:true},
 ];
 const CAMEOS=[['michel','argie'],['elizabeth','putri'],['norie','fatih','wasim'],['katherine','andrea'],['adityar','kelsie'],['deepika','pooja'],['melby','fiona'],['pradip','alvis'],['jonathan','meenakshi'],['ryan','mitchelle','adityap'],['adam']];
 LEVELS.forEach((l,i)=>l.cameos=CAMEOS[i]);
@@ -496,7 +545,7 @@ function tone(f1,f2,dur,type='square',vol=.06,delay=0){
 }
 const sfx={ jump:()=>tone(330,660,.1,'square',.04), swim:()=>tone(260,420,.1,'triangle',.06), coffee:()=>tone(988,1319,.08,'square',.04),
   shuttle:()=>{ tone(660,1760,.14,'square',.04); tone(1760,2093,.08,'square',.03,.1); }, dog:()=>{ tone(700,900,.09,'triangle',.08); tone(900,1250,.1,'triangle',.08,.1); },
-  hit:()=>tone(200,60,.28,'sawtooth',.06), cheer:()=>[784,988,1175].forEach((f,i)=>tone(f,f,.1,'triangle',.06,i*.07)), blip:()=>tone(880,880,.03,'square',.02), stamp:()=>{ tone(150,60,.2,'square',.08); [523,659,784,1047].forEach((f,i)=>tone(f,f,.12,'square',.04,.14+i*.08)); },
+  hit:()=>tone(200,60,.28,'sawtooth',.06), stomp:()=>{ tone(500,180,.12,'square',.06); tone(900,1400,.08,'square',.04,.08); }, cheer:()=>[784,988,1175].forEach((f,i)=>tone(f,f,.1,'triangle',.06,i*.07)), blip:()=>tone(880,880,.03,'square',.02), stamp:()=>{ tone(150,60,.2,'square',.08); [523,659,784,1047].forEach((f,i)=>tone(f,f,.12,'square',.04,.14+i*.08)); },
   win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,f,.18,'square',.045,i*.12)) };
 // a small original chiptune loop
 const MEL=[72,76,79,76,77,74,71,74,72,76,79,84,83,79,77,74,76,72,74,71,72,0,79,0,76,77,79,81,79,0,0,0];
@@ -513,7 +562,8 @@ let nextSpawn=0, finishing=false, clearing=false, clearT=0, flash=0, shake=0, do
 let ents=[], items=[], floats=[], parts=[], confetti=[], cams=[], camIdx=0;
 let introDone=false, exiting=false, finaleStarted=false, reportShown=false;
 const pat={x:64,y:G,vy:0,onGround:true,jumps:0,inv:0,coyote:0,buffer:0};
-const fresh=()=>({ninjas:0,coffee:0,coffeeSeen:0,shuttle:0,shuttleSeen:0,dog:0,dogSeen:0,hits:0,retries:0,time:0});
+const fresh=()=>({ninjas:0,coffee:0,coffeeSeen:0,shuttle:0,shuttleSeen:0,pet:0,petSeen:0,treat:0,treatSeen:0,stomps:0,smashed:0,power:1,hits:0,retries:0,time:0});
+const keys={left:false,right:false,down:false}; let shots=[]; const seenKinds=new Set();
 let stats=fresh(), snapshot=fresh();
 const TEAM=['efe','john','fee','dulce','lorenzo','jeremy'];
 
@@ -530,7 +580,8 @@ const INTRO=[
   ['lorenzo',"Rematch at pool when you're back. I've been practising."],
   ['jeremy',"Then Japanese food after. Gyoza's on me!"],
   ['efe',"The rest of the ninjas are hiding along your route. Spot them all!"],
-  ['efe',"Tap to jump. Tap again in the air to double jump. Grab iced coffee, smash shuttlecocks, pat the good dogs and dodge the flops."],
+  ['efe',"Watch out for the data villains: bots, broken UTMs, last-minute requests. Jump on them or SMASH them with E."],
+  ['efe',"Collect iced coffee and local treats, and say hi to the friendly animals. Shuttlecocks refill your SMASH."],
   ['efe',"Your flight to Tokyo is boarding. Go, ninja, go!"],
 ];
 const FINALE=[
@@ -562,30 +613,38 @@ function go(s){ state=s; sceneT=0; }
 function startGame(){ stats=fresh(); li=0; pat.x=-10; introDone=false; exiting=false; finaleStarted=false; reportShown=false; go('intro'); hideAll(); audio(); }
 function setupLevel(){
   const L=LEVELS[li]; stageDist=0; stageT=0; finishing=false; clearing=false; clearT=0; nextSpawn=170;
-  dogAt=LEVEL_LEN*rand(.35,.65); dogDone=false; ents=[]; items=[]; parts=[]; hearts=3; floats=[]; cams=[]; camIdx=0;
+  dogAt=LEVEL_LEN*rand(.35,.65); dogDone=false; ents=[]; items=[]; parts=[]; hearts=3; floats=[]; cams=[]; camIdx=0; shots=[];
   pat.x=48; pat.vy=0; pat.inv=0; pat.jumps=0; pat.buffer=0; pat.y=L.water?G-40:G; pat.onGround=!L.water; snapshot={...stats};
   go('level'); flash=.4;
 }
-function addItem(type,x,y){ items.push({type,x,y,t:Math.random()*6}); stats[type+'Seen']++; }
+function addItem(type,x,y,sp){ items.push({type,x,y,sp:sp||type,t:Math.random()*6}); stats[type+'Seen']++; }
 function spawn(){
-  const L=LEVELS[li], x=W+16;
+  const L=LEVELS[li], x=W+16, kind=pick(L.obs), O=OBS[kind], e={kind,x,y:G,t:0,phase:Math.random()*6};
+  const treatOr=()=>Math.random()<.4?['treat',pick(L.treats)]:['coffee'];
   if(L.water){
-    const kind=pick(['jelly','jelly','puffer','crab']); let oy=G;
-    if(kind==='crab') ents.push({kind,x,y:G,t:0,phase:0}); else { oy=rand(60,125); ents.push({kind,x,y:oy,baseY:oy,t:0,phase:Math.random()*6}); }
-    const iy = oy>95 ? rand(52,72) : rand(112,138);
-    for(let k=0;k<3;k++) addItem('coffee',x+44+k*13,iy);
-    if(!dogDone && stageDist>dogAt){ addItem('dog',x+90,rand(80,135)); dogDone=true; } else if(Math.random()<.3) addItem('shuttle',x+24,rand(40,55));
+    if(kind!=='crab'){ e.baseY=rand(60,125); e.y=e.baseY; } ents.push(e);
+    const iy = e.y>95 ? rand(52,72) : rand(112,138);
+    for(let k=0;k<3;k++){ const [t,sp]=treatOr(); addItem(t,x+44+k*13,iy,sp); }
+    if(!dogDone && stageDist>dogAt){ addItem('pet',x+90,rand(80,135),L.pet); dogDone=true; } else if(Math.random()<.3) addItem('shuttle',x+24,rand(40,55));
     return;
   }
-  ents.push({kind:pick(L.obs),x,y:G,t:0});
+  if(O.float){ e.baseY=G-12-rand(0,14); e.y=e.baseY; }
+  if(O.fly){ e.baseY=G-14; e.y=e.baseY; }
+  ents.push(e);
   const r=Math.random();
-  if(r<.5) [[-22,-30],[0,-42],[22,-30]].forEach(([dx,dy])=>addItem('coffee',x+dx,G+dy));
-  else if(r<.85 && (dogDone || stageDist<dogAt)) for(let k=0;k<3;k++) addItem('coffee',x+52+k*12,G-9);
-  if(!dogDone && stageDist>dogAt){ addItem('dog',x+60,G-5); dogDone=true; }
+  if(r<.45 && !O.float && !O.fly) [[-22,-30],[0,-42],[22,-30]].forEach(([dx,dy])=>addItem('coffee',x+dx,G+dy));
+  else if(r<.85 && (dogDone || stageDist<dogAt)) for(let k=0;k<3;k++){ const [t,sp]=treatOr(); addItem(t,x+52+k*12,G-9,sp); }
+  if(!dogDone && stageDist>dogAt){ addItem('pet',x+60,G-5,L.pet); dogDone=true; }
   if(Math.random()<.3) addItem('shuttle',x+(Math.random()<.5?0:34),G-80);
+}
+function smash(){
+  if(state!=='level') return;
+  if(stats.power<=0){ say('NO SMASH LEFT. GRAB SHUTTLES!',pat.x+30,pat.y-34,'#ffb3b3'); sfx.blip(); return; }
+  stats.power--; shots.push({x:pat.x+8,y:pat.y-13,hits:0}); sfx.shuttle(); say('SMASH!',pat.x+10,pat.y-34,'#bff5ee');
 }
 function jump(){
   const L=LEVELS[li];
+  audio();
   if(L.water){ pat.vy=-130; sfx.swim(); puff(pat.x+5,pat.y-22,'bubble',2); return; }
   if(pat.onGround||pat.coyote>0){ pat.vy=-235; pat.onGround=false; pat.coyote=0; pat.jumps=1; sfx.jump(); }
   else if(pat.jumps<2){ pat.vy=-200; pat.jumps=2; sfx.jump(); puff(pat.x,pat.y,'dust',4); }
@@ -604,6 +663,8 @@ function updateLevel(dt){
   stats.time+=dt; stageT+=dt; speed=L.water?85:95+li*3;
   worldDist+=speed*dt; if(!clearing) stageDist+=speed*dt;
   p.inv=Math.max(0,p.inv-dt); p.coyote=Math.max(0,p.coyote-dt); p.buffer=Math.max(0,p.buffer-dt);
+  const mv=(keys.right?1:0)-(keys.left?1:0); p.x=Math.max(16,Math.min(230,p.x+mv*95*dt));
+  if(keys.down){ if(L.water) p.vy+=500*dt; else if(!p.onGround) p.vy+=900*dt; }
   if(L.water){ p.vy=Math.min(110,Math.max(-150,p.vy+300*dt)); p.y+=p.vy*dt; if(p.y<44){ p.y=44; p.vy=Math.max(0,p.vy); } if(p.y>G){ p.y=G; p.vy=0; } if(Math.random()<dt*2) puff(p.x+5,p.y-22,'bubble',1); }
   else { p.vy+=640*dt; p.y+=p.vy*dt;
     if(p.y>=G){ if(!p.onGround && p.vy>120) puff(p.x,G,'dust',3); p.y=G; p.vy=0; p.onGround=true; p.jumps=0; if(p.buffer>0){ p.buffer=0; p.vy=-235; p.onGround=false; p.jumps=1; sfx.jump(); } }
@@ -612,21 +673,31 @@ function updateLevel(dt){
   else if(!clearing && !ents.some(e=>e.x>p.x-16)){ clearing=true; clearT=0; sfx.stamp(); }
   if(clearing){ clearT+=dt; if(clearT>2.4){ li++; go('board'); return; } }
   const CL=L.cameos;
-  if(camIdx<CL.length && stageDist>=LEVEL_LEN*(camIdx+1)/(CL.length+1)){ cams.push({key:CL[camIdx],x:W+14,cheered:false}); camIdx++; }
+  if(camIdx<CL.length && stageDist>=LEVEL_LEN*(camIdx+1)/(CL.length+1) && !ents.some(e=>e.x>W-80) && !cams.some(c=>c.x>W-150)){ cams.push({key:CL[camIdx],x:W+14,cheered:false}); camIdx++; nextSpawn=Math.max(nextSpawn,120); }
   for(const c of cams){ c.x-=speed*dt; if(!c.cheered && c.x<p.x+46){ c.cheered=true; stats.ninjas++; sfx.cheer(); } }
   cams=cams.filter(c=>c.x>-40);
   const pb={l:p.x-4,r:p.x+4,t:p.y-21,b:p.y-1};
-  for(const e of ents){ e.x-=speed*dt; e.t+=dt; const O=OBS[e.kind];
-    if(O.float) e.y=e.baseY+Math.sin(e.t*2+e.phase)*12;
-    const l=e.x-O.w/2+1, r=e.x+O.w/2-1, t=(O.float?e.y-O.h/2:e.y-O.h)+2, b=O.float?e.y+O.h/2-1:e.y;
-    if(!e.hit && p.inv<=0 && !clearing && l<pb.r && r>pb.l && t<pb.b && b>pb.t){ e.hit=true; hurt(); if(state!=='level') return; } }
-  ents=ents.filter(e=>e.x>-30);
+  const box=(e,O)=>{ const air=O.float||O.fly||L.water&&e.kind!=='crab'; return {l:e.x-O.w/2+2,r:e.x+O.w/2-2,t:(air?e.y-O.h/2:e.y-O.h)+2,b:air?e.y+O.h/2-1:e.y}; };
+  for(const e of ents){ const O=OBS[e.kind]; e.x-=(speed+(O.walk||0))*dt; e.t+=dt;
+    if(O.float) e.y=e.baseY+Math.sin(e.t*2+e.phase)*(L.water?12:7);
+    if(O.hop) e.y=G-Math.abs(Math.sin(e.t*6))*7;
+    if(!seenKinds.has(e.kind) && e.x<W-10){ seenKinds.add(e.kind); e.label=2.2; }
+    if(e.label) e.label-=dt;
+    const k=box(e,O);
+    if(!e.hit && !clearing && k.l<pb.r && k.r>pb.l && k.t<pb.b && k.b>pb.t){
+      if(!L.water && p.vy>40 && p.y-p.vy*dt<=k.t+5){ e.dead=true; stats.stomps++; p.vy=-200; p.jumps=1; sfx.stomp(); puff(e.x,k.t,'spark',10); say('STOMP!',e.x,k.t-8,'#ffe27a'); }
+      else if(p.inv<=0){ e.hit=true; hurt(); if(state!=='level') return; } } }
+  for(const sh of shots){ sh.x+=300*dt; for(const e of ents){ const O=OBS[e.kind], k=box(e,O);
+    if(!e.dead && sh.hits<3 && sh.x>k.l-4 && sh.x<k.r+4 && sh.y>k.t-10 && sh.y<k.b+10){ e.dead=true; sh.hits++; stats.smashed++; sfx.stomp(); puff(e.x,e.y-6,'spark',12); say('SMASHED!',e.x,e.y-18,'#bff5ee'); } } }
+  shots=shots.filter(sh=>sh.x<W+20 && sh.hits<3);
+  ents=ents.filter(e=>!e.dead && e.x>-30);
   for(const it of items){ it.x-=speed*dt; it.t+=dt; const cy=it.y+Math.round(Math.sin(it.t*4));
     const cx=Math.max(pb.l,Math.min(it.x,pb.r)), cyy=Math.max(pb.t,Math.min(cy,pb.b));
     if((it.x-cx)**2+(cy-cyy)**2<5*5){ it.got=true; stats[it.type]++; puff(it.x,cy,'spark',6);
       if(it.type==='coffee'){ sfx.coffee(); if(stats.coffee%6===0) say(pick(QUIPS),it.x,it.y-10,'#ffe27a'); }
-      if(it.type==='shuttle'){ sfx.shuttle(); say('SMASH!',it.x,it.y-10,'#bff5ee'); }
-      if(it.type==='dog'){ sfx.dog(); if(hearts<3){ hearts++; say('GOOD DOG! +1',it.x,it.y-14,'#ffe27a'); } else say('GOOD DOG!',it.x,it.y-14,'#ffe27a'); } } }
+      if(it.type==='shuttle'){ sfx.shuttle(); if(stats.power<3){ stats.power++; say('+1 SMASH',it.x,it.y-10,'#bff5ee'); } else say('SMASH FULL',it.x,it.y-10,'#bff5ee'); }
+      if(it.type==='treat'){ sfx.coffee(); say(TREATS[it.sp],it.x,it.y-10,'#ffe27a'); }
+      if(it.type==='pet'){ sfx.dog(); if(hearts<3){ hearts++; say(PETS[it.sp]+' +1 HEART',it.x,it.y-14,'#ffe27a'); } else say(PETS[it.sp],it.x,it.y-14,'#ffe27a'); } } }
   items=items.filter(it=>!it.got && it.x>-20);
 }
 
@@ -635,16 +706,21 @@ function drawLevelBg(L){
   ctx.drawImage(skyFor(L.sky),0,0,W,G);
   FAR[L.far](Math.round(W*.72-stageDist*.07));
   const off=worldDist*.4, P=L.period; for(let i=Math.floor(off/P)-1;;i++){ const x=Math.round(i*P-off); if(x>W) break; MID[L.mid](x,i); }
+  if(!L.water){ R(0,G-9,W,9,shade(L.ground,14)); R(0,G-9,W,1,shade(L.ground,-18)); }
   R(0,G,W,2,L.top); R(0,G+2,W,H-G-2,L.ground);
   for(let x=-Math.round(worldDist%16);x<W;x+=16){ R(x,G+7,4,1,'rgba(0,0,0,.1)'); R(x+8,G+16,3,1,'rgba(0,0,0,.1)'); R(x+3,G+24,5,1,'rgba(0,0,0,.08)'); }
 }
 function drawLevel(dt){
   const L=LEVELS[li];
   drawLevelBg(L);
-  const camY=()=>L.water?G-70+Math.sin(clock*2)*4:G-2;
-  for(const c of cams) drawChar(c.key,c.x,camY(),L.water?'swim':(c.cheered?'cheer':'idle'),clock,{goggles:L.water,groundY:G-2,shadow:!L.water});
-  for(const e of ents){ const O=OBS[e.kind]; spr(O.s,e.x-O.w/2,O.float?e.y-O.h/2:e.y-O.h); }
-  for(const it of items){ const s=SP[it.type], y=it.y+Math.sin(it.t*4); spr(s,it.x-s.w/2,y-s.h/2); }
+  const camY=()=>L.water?G-70+Math.sin(clock*2)*4:G-3;
+  for(const c of cams) drawChar(c.key,c.x,camY(),L.water?'swim':(c.cheered?'cheer':'idle'),clock,{goggles:L.water,groundY:G-3,shadow:!L.water});
+  for(const e of ents){ const O=OBS[e.kind], air=O.float||O.fly||(L.water&&e.kind!=='crab'), top=air?e.y-O.h/2:e.y-O.h; spr(O.s,e.x-O.w/2,top);
+    if(e.label>0) ptextS(O.name,e.x,top-8,'#ff8a8a',1,'center'); }
+  for(const it of items){ const s=SP[it.sp], y=it.y+Math.sin(it.t*4), gl=.22+.12*Math.sin(clock*5+it.t);
+    circ(it.x,y,Math.max(s.w,s.h)/2+2,`rgba(255,250,210,${gl})`); spr(s,it.x-s.w/2,y-s.h/2);
+    if(it.type==='pet') spr(SP.heart,it.x-SP.heart.w/2,y-s.h/2-9+Math.sin(clock*4)); }
+  for(const sh of shots){ ctx.save(); ctx.translate(q(sh.x),q(sh.y)); ctx.rotate(Math.PI/2); spr(SP.shuttle,-SP.shuttle.w/2,-SP.shuttle.h/2); ctx.restore(); R(sh.x-12,sh.y-.5,8,1,'rgba(255,255,255,.6)'); }
   if(!(pat.inv>0 && Math.floor(pat.inv*14)%2===0)){
     const mode=L.water?'swim':(pat.onGround?'run':'jump');
     drawChar('pat',pat.x,pat.y,mode,clock,{dir:1,goggles:L.water,groundY:L.water?pat.y:G});
@@ -654,11 +730,17 @@ function drawLevel(dt){
   for(let i=0;i<3;i++) spr(i<hearts?SP.heart:SP.heartE,4+i*9,5);
   R(34,3,110,15,'rgba(20,22,43,.6)'); ptext(`${li+1}/${LEVELS.length} ${L.stamp}`,89,5,'#ffffff',1,'center');
   R(39,12,100,3,'rgba(255,255,255,.25)'); R(39,12,100*Math.min(1,stageDist/LEVEL_LEN),3,'#2bb3a3');
-  R(W-114,3,111,13,'rgba(20,22,43,.6)');
-  spr(SP.coffee,W-111,5); ptext(stats.coffee,W-102,7,'#fff');
-  spr(SP.shuttle,W-87,5); ptext(stats.shuttle,W-78,7,'#fff');
-  spr(SP.dog,W-65,6); ptext(stats.dog,W-52,7,'#fff');
-  circ(W-35,9.5,3.5,'#111111'); R(W-38.5,8.5,7,2,'#ffffff'); R(W-37,9,1,1,'#111'); R(W-34,9,1,1,'#111'); ptext(`${stats.ninjas}/${NINJAS}`,W-29,7,'#fff');
+  R(W-118,3,115,14,'rgba(20,22,43,.72)');
+  spr(SP.coffee,W-116,4); ptext(stats.coffee,W-106,7,'#fff');
+  const ts=SP[L.treats[0]]; spr(ts,W-88-ts.w/2,10-ts.h/2); ptext(stats.treat,W-80,7,'#fff');
+  circ(W-58,9.5,3.5,'#111111'); R(W-61.5,8.5,7,2,'#ffffff'); R(W-60,9,1,1,'#111'); R(W-57,9,1,1,'#111'); ptext(`${stats.ninjas}/${NINJAS}`,W-52,7,'#fff');
+  R(W-118,19,115,13,'rgba(20,22,43,.72)'); ptext('SMASH  E',W-114,23,'#ffcf4a');
+  for(let i=0;i<3;i++){ ctx.globalAlpha=i<stats.power?1:.25; spr(SP.shuttle,W-70+i*11,20); ctx.globalAlpha=1; }
+  if(li===0 && stageT>2.6 && stageT<11 && !clearing){ const yy=52;
+    R(W/2-112,yy,224,34,'rgba(20,22,43,.85)'); R(W/2-112,yy,224,1,'#ffcf4a'); R(W/2-112,yy+33,224,1,'#ffcf4a');
+    ptext('SPACE / W / UP: JUMP. AGAIN IN THE AIR: DOUBLE JUMP',W/2,yy+4,'#ffffff',1,'center');
+    ptext('A D / LEFT RIGHT: MOVE    S / DOWN: DROP    E: SMASH',W/2,yy+13,'#ffffff',1,'center');
+    ptext('ANGRY RED EYEBROWS MEAN ENEMY. JUMP ON THEM!',W/2,yy+23,'#ffcf4a',1,'center'); }
   if(!clearing && stageT<2.8){ const yy=Math.round(46-Math.max(0,.25-stageT)*80);
     R(W/2-100,yy,200,36,'rgba(20,22,43,.82)'); R(W/2-100,yy,200,1,'#ffcf4a'); R(W/2-100,yy+35,200,1,'#ffcf4a');
     ptext('NOW ARRIVING',W/2,yy+4,'#ffcf4a',1,'center'); ptext(L.name,W/2,yy+12,'#ffffff',L.name.length>16?1:2,'center'); ptext(L.quip,W/2,yy+26,'#bfc6e6',1,'center'); }
@@ -668,9 +750,10 @@ function drawLevel(dt){
     if(clearT>.4) ptextS('+1 PASSPORT STAMP',W/2,cy+38,'#ffffff',1,'center'); }
 }
 function bubble(c,y){
-  const P=PEOPLE[c.key], w=Math.max(P.name.length,P.line.length)*4+8, h=18, top=y-22-h-6, bx=Math.max(3,Math.min(W-w-3,c.x-w/2));
-  R(bx-1,top-1,w+2,h+2,'#14162b'); R(bx,top,w,h,'#fff8ec'); R(c.x-2.5,top+h,5,1.5,'#fff8ec'); R(c.x-1.5,top+h+1.5,3,1.5,'#fff8ec'); R(c.x-.5,top+h+3,1,1,'#14162b');
-  ptext(P.name,bx+4,top+3,'#e2453c'); ptext(P.line,bx+4,top+10,'#14162b');
+  const P=PEOPLE[c.key], w=Math.max(P.name.length,P.line.length)*4+26, h=20, top=y-22-h-6, bx=Math.max(3,Math.min(W-w-3,c.x-w/2));
+  R(bx-1,top-1,w+2,h+2,'#14162b'); R(bx,top,w,h,'#fff8ec'); R(c.x-2.5,top+h,5,1.5,'#fff8ec'); R(c.x-1.5,top+h+1.5,3,1.5,'#fff8ec');
+  ctx.drawImage(portraitImg[c.key],bx+2,top+2,16,16);
+  ptext(P.name+'  TEAMMATE',bx+21,top+4,'#e2453c'); ptext(P.line,bx+21,top+12,'#14162b');
 }
 function spawnWeather(w,dt){
   if(w && state==='level' && Math.random()<dt*(w==='bubbles'?5:12)){
@@ -778,6 +861,9 @@ function frame(ts){
   const dt=Math.min(.033,(ts-last)/1000||0); last=ts; clock+=dt; sceneT+=dt;
   dlgUpdate(dt);
   ctx.setTransform(2,0,0,2,0,0);
+  const LL=LEVELS[Math.min(li,LEVELS.length-1)];
+  outlineCol = (state==='level'||state==='over') ? (LL.dark?'#fff8ec':'#14162b') : (state==='finale'||state==='board') ? '#fff8ec' : '#14162b';
+  $('smashBtn').style.display = state==='level' ? 'block' : 'none';
   ctx.save();
   if(shake>0){ shake-=dt; ctx.translate(Math.round(rand(-2,2)),Math.round(rand(-2,2))); }
   if(state==='title'){ drawHQ(); drawTeamRow('idle'); drawChar('pat',64,G,'idle',clock); }
@@ -799,12 +885,12 @@ requestAnimationFrame(frame);
 
 function showReport(){
   reportShown=true; sfx.win(); show('end');
-  const pc=(a,b)=>b?Math.round(a/b*100):100, rc=pc(stats.coffee,stats.coffeeSeen), rs=pc(stats.shuttle,stats.shuttleSeen), rd=pc(stats.dog,stats.dogSeen);
-  $('kCoffee').textContent=stats.coffee; $('kShuttle').textContent=stats.shuttle; $('kNinja').textContent=`${stats.ninjas}/${NINJAS}`;
+  const pc=(a,b)=>b?Math.round(a/b*100):100, rc=pc(stats.coffee,stats.coffeeSeen), rs=pc(stats.shuttle,stats.shuttleSeen), rd=pc(stats.pet,stats.petSeen);
+  $('kCoffee').textContent=stats.coffee; $('kShuttle').textContent=stats.treat; $('kNinja').textContent=`${stats.ninjas}/${NINJAS}`;
   $('pCoffee').textContent=rc+'%'; $('pShuttle').textContent=rs+'%'; $('pDog').textContent=rd+'%'; $('pBounce').textContent=stats.hits;
   setTimeout(()=>{ $('bCoffee').style.width=rc+'%'; $('bShuttle').style.width=rs+'%'; $('bDog').style.width=rd+'%'; $('bBounce').style.width=Math.min(100,stats.hits*6)+'%'; },200);
   const m=Math.floor(stats.time/60), s=Math.round(stats.time%60);
-  $('insight').innerHTML=`<b>KEY INSIGHT:</b> Performance peaks when Pat is ${rc>=rs?'caffeinated':'holding a racket'} and near a beach. Trip done in ${m}m ${s}s with ${stats.retries} variant${stats.retries===1?'':'s'} tested.<br><b>RECOMMENDATION:</b> Scale the 2027 holiday budget. Statistically significant (p &lt; 0.05, n = 1 legend).`;
+  $('insight').innerHTML=`<b>KEY INSIGHT:</b> Performance peaks when Pat is ${rc>=rs?'caffeinated':'holding a racket'} and near a beach. Trip done in ${m}m ${s}s with ${stats.retries} variant${stats.retries===1?'':'s'} tested. Data villains defeated: ${stats.stomps+stats.smashed}.<br><b>RECOMMENDATION:</b> Scale the 2027 holiday budget. Statistically significant (p &lt; 0.05, n = 1 legend).`;
   $('msg').textContent=MESSAGE;
 }
 
@@ -827,13 +913,19 @@ $('retryBtn').onclick=()=>{ stats={...snapshot,retries:snapshot.retries+1,time:s
 $('mute').onclick=e=>{ e.stopPropagation(); muted=!muted; $('mute').innerHTML=muted?'&#215;':'&#9834;'; };
 $('mute').addEventListener('pointerdown',e=>e.stopPropagation());
 $('wrap').addEventListener('pointerdown',e=>{ e.preventDefault(); press(); });
+const MOVE={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDown:'down',KeyS:'down'};
 addEventListener('keydown',e=>{
+  if(MOVE[e.code]){ keys[MOVE[e.code]]=true; e.preventDefault(); return; }
   if(['Space','ArrowUp','KeyW','Enter'].includes(e.code)){
     e.preventDefault(); if(e.repeat) return;
     const open=document.querySelector('.overlay.show button.big'); if(open){ open.click(); return; }
-    press();
+    press(); return;
   }
+  if(['KeyE','ShiftLeft','ShiftRight','KeyF'].includes(e.code)){ e.preventDefault(); if(!e.repeat) smash(); }
 });
+addEventListener('keyup',e=>{ if(MOVE[e.code]) keys[MOVE[e.code]]=false; });
+addEventListener('blur',()=>{ keys.left=keys.right=keys.down=false; });
+$('smashBtn').addEventListener('pointerdown',e=>{ e.stopPropagation(); e.preventDefault(); smash(); });
 </script>
 </body>
 </html>

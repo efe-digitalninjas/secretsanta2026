@@ -6,7 +6,14 @@ The game opens at Digital Ninjas HQ, where Efe, John, Fee, Dulce, Lorenzo and Je
 
 ## Play
 
-Open `index.html` in a browser. Tap the screen or press Space to jump. Tap again in the air to double jump. Underwater, each tap swims up. Tap to move the dialogue along.
+Open `index.html` in a browser.
+
+- Space, W or Up: jump (again in the air to double jump). Underwater, each press swims up.
+- A D or Left Right: move. S or Down: drop fast.
+- E or Shift: SMASH, which fires a shuttlecock. Shuttlecocks you collect refill it.
+- On a phone: tap to jump and use the SMASH button.
+
+Anything with angry red eyebrows is a data villain: jump on it or smash it. Iced coffee, local treats and friendly animals (with a heart) are good. Teammates cheer from the back lane and never hurt.
 
 It is a single HTML file with no build step. The pixel font loads from Google Fonts. Any static host works, for example GitHub Pages from the `main` branch.
 
