@@ -293,10 +293,10 @@ const SP = {
 };
 // float: hovers and bobs, fly: crosses at head height, hop: bounces along
 const OBS = {
-  cookie:{name:'COOKIE REJECTOR',walk:14}, bot:{name:'BOT TRAFFIC',hop:true,walk:10}, bug:{name:'TRACKING BUG',walk:18},
-  budget:{name:'BUDGET BURNER',float:true}, ghost:{name:'GHOST CONVERSION',float:true}, algo:{name:'THE ALGORITHM',float:true},
-  utm:{name:'BROKEN UTM',walk:22}, wall:{name:'API LIMIT'}, email:{name:'LAST-MINUTE REQUEST',fly:true,walk:30},
-  jelly:{name:'JELLYFISH',float:true}, puffer:{name:'PUFFERFISH',float:true}, crab:{name:'CRAB',walk:10},
+  cookie:{name:'COOKIE REJECTOR',walk:26}, bot:{name:'BOT TRAFFIC',hop:true,walk:22}, bug:{name:'TRACKING BUG',walk:34},
+  budget:{name:'BUDGET BURNER',float:true,walk:14}, ghost:{name:'GHOST CONVERSION',float:true,walk:20}, algo:{name:'THE ALGORITHM',float:true,walk:10},
+  utm:{name:'BROKEN UTM',walk:38}, wall:{name:'API LIMIT'}, email:{name:'LAST-MINUTE REQUEST',fly:true,walk:52},
+  jelly:{name:'JELLYFISH',float:true,walk:8}, puffer:{name:'PUFFERFISH',float:true,walk:18}, crab:{name:'CRAB',walk:20},
 };
 for(const k in OBS){ OBS[k].s=SP[k]; OBS[k].w=SP[k].w; OBS[k].h=SP[k].h; }
 const PETS={dog:'GOOD DOG!',deer:'HELLO DEER!',cat:'HI KITTY!',pigeon:'COO COO!',cow:'MOO!',beaver:'HEY BEAVER!',turtle:'TURTLE HIGH FIVE!'};
@@ -768,7 +768,7 @@ function spawn(){
 function smash(){
   if(state!=='level') return;
   if(stats.power<=0){ say('NO SMASH LEFT. GRAB SHUTTLES!',pat.x+30,pat.y-34,'#ffb3b3'); sfx.blip(); return; }
-  stats.power--; shots.push({x:pat.x+8,y:pat.y-13,hits:0}); sfx.shuttle(); say('SMASH!',pat.x+10,pat.y-34,'#bff5ee');
+  const d=pat.dir<0?-1:1; stats.power--; shots.push({x:pat.x+8*d,y:pat.y-13,vx:300*d,hits:0}); sfx.shuttle(); say('SMASH!',pat.x+10,pat.y-34,'#bff5ee');
 }
 function jump(){
   const L=LEVELS[li];
@@ -801,7 +801,7 @@ function updateLevel(dt){
   else { p.vy+=640*dt; p.y+=p.vy*dt;
     if(p.y>=G){ if(!p.onGround && p.vy>120) puff(p.x,G,'dust',3); p.y=G; p.vy=0; p.onGround=true; p.jumps=0; if(p.buffer>0){ p.buffer=0; p.vy=-235; p.onGround=false; p.jumps=1; sfx.jump(); } }
     else if(p.onGround){ p.onGround=false; p.coyote=.08; } }
-  nextSpawn-=speed*dt; if(nextSpawn<=0 && stageDist<LEN()-140){ spawn(); nextSpawn=rand(105,175)*(speed/95)*(L.water?1.15:1); }
+  nextSpawn-=speed*dt; if(nextSpawn<=0 && stageDist<LEN()-140){ spawn(); nextSpawn=rand(92,150)*(L.water?1.1:1); }
   if(stamp) stamp.t+=dt;
   // photo only once Pat is at the landmark and nothing collectable is left ahead of her
   if(stageDist>=LEN() && landmarkX()<=p.x+36 && !items.some(it=>it.x>p.x-6 && it.x<W+20)){ takePhoto(L); return; }
@@ -820,9 +820,9 @@ function updateLevel(dt){
     if(!e.hit && !clearing && k.l<pb.r && k.r>pb.l && k.t<pb.b && k.b>pb.t){
       if(!L.water && p.vy>40 && p.y-p.vy*dt<=k.t+5){ e.dead=true; stats.stomps++; p.vy=-200; p.jumps=1; sfx.stomp(); puff(e.x,k.t,'spark',10); addScore(50,e.x,k.t-8,'STOMP!'); }
       else if(p.inv<=0){ e.hit=true; hurt(); if(state!=='level') return; } } }
-  for(const sh of shots){ sh.x+=300*dt; for(const e of ents){ const O=OBS[e.kind], k=box(e,O);
+  for(const sh of shots){ sh.x+=sh.vx*dt; for(const e of ents){ const O=OBS[e.kind], k=box(e,O);
     if(!e.dead && sh.hits<3 && sh.x>k.l-4 && sh.x<k.r+4 && sh.y>k.t-10 && sh.y<k.b+10){ e.dead=true; sh.hits++; stats.smashed++; sfx.stomp(); puff(e.x,e.y-6,'spark',12); addScore(50,e.x,e.y-18,'SMASHED!','#bff5ee'); } } }
-  shots=shots.filter(sh=>sh.x<W+20 && sh.hits<3);
+  shots=shots.filter(sh=>sh.x<W+20 && sh.x>-20 && sh.hits<3);
   ents=ents.filter(e=>!e.dead && e.x>-30);
   for(const it of items){ it.x-=speed*dt; it.t+=dt; const cy=it.y+Math.round(Math.sin(it.t*4));
     const cx=Math.max(pb.l,Math.min(it.x,pb.r)), cyy=Math.max(pb.t,Math.min(cy,pb.b));
@@ -856,7 +856,7 @@ function drawLevel(dt){
     if(it.label>0){ it.label-=dt; ptext(ITEMLABEL[it.type]||TREATS[it.sp].replace('!',' +25'),it.x,y-s.h/2-(it.type==='pet'?18:9),'#a8f5a8',1,'center'); }
     circ(it.x,y,Math.max(s.w,s.h)/2+2,`rgba(255,250,210,${gl})`); spr(s,it.x-s.w/2,y-s.h/2);
     if(it.type==='pet') spr(SP.heart,it.x-SP.heart.w/2,y-s.h/2-9+Math.sin(clock*4)); }
-  for(const sh of shots){ ctx.save(); ctx.translate(q(sh.x),q(sh.y)); ctx.rotate(Math.PI/2); spr(SP.shuttle,-SP.shuttle.w/2,-SP.shuttle.h/2); ctx.restore(); R(sh.x-12,sh.y-.5,8,1,'rgba(255,255,255,.6)'); }
+  for(const sh of shots){ ctx.save(); ctx.translate(q(sh.x),q(sh.y)); ctx.rotate(sh.vx>0?Math.PI/2:-Math.PI/2); spr(SP.shuttle,-SP.shuttle.w/2,-SP.shuttle.h/2); ctx.restore(); R(sh.vx>0?sh.x-12:sh.x+4,sh.y-.5,8,1,'rgba(255,255,255,.6)'); }
   if(!(pat.inv>0 && Math.floor(pat.inv*14)%2===0)){
     const mode=L.water?'swim':state==='photo'?'cheer':(!pat.onGround?'jump':pat.moving?'run':'idle');
     drawChar('pat',pat.x,pat.y,mode,clock,{dir:pat.dir>0?1:0,goggles:L.water,groundY:L.water?pat.y:G});
@@ -889,10 +889,10 @@ function drawLevel(dt){
     ptext('VISITED',cx+j,cy-10,'#d33b33',1,'center'); ptext(stamp.name,cx+j,cy-3,'#d33b33',1,'center'); ptext('+100',cx+j,cy+5,'#d33b33',1,'center'); }
 }
 function bubble(c,y){
-  const P=PEOPLE[c.key], w=Math.max(P.name.length+10,P.line.length)*TXT+26, h=20, top=y-22-h-6, bx=Math.max(3,Math.min(W-w-3,c.x-w/2));
+  const P=PEOPLE[c.key], w=Math.max(P.name.length,P.line.length)*TXT+26, h=20, top=y-22-h-6, bx=Math.max(3,Math.min(W-w-3,c.x-w/2));
   R(bx-1,top-1,w+2,h+2,'#14162b'); R(bx,top,w,h,'#fff8ec'); R(c.x-2.5,top+h,5,1.5,'#fff8ec'); R(c.x-1.5,top+h+1.5,3,1.5,'#fff8ec');
   ctx.drawImage(portraitImg[c.key],bx+2,top+2,16,16);
-  ptext(P.name+'  TEAMMATE',bx+21,top+4,'#e2453c'); ptext(P.line,bx+21,top+12,'#14162b');
+  ptext(P.name,bx+21,top+4,'#e2453c'); ptext(P.line,bx+21,top+12,'#14162b');
 }
 function spawnWeather(w,dt){
   if(w && state==='level' && Math.random()<dt*(w==='bubbles'?5:12)){
