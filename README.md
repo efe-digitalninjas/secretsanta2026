@@ -1,13 +1,17 @@
-# Pat's Great Escape
+# Pat's Ninja Quest
 
-A one-button Secret Santa 2026 game. Pat runs through the places she's been: Manila, Tokyo, Nara, Hong Kong, Ha Long Bay, Seoul, Paris, the Swiss Alps, Rome and the Vatican, the Canadian Rockies and New York. Then she goes scuba diving to finish. She collects iced coffee, shuttlecocks and good dogs along the way. At the end she gets a "Q4 Campaign Report" on her trip.
+A pixel-art Secret Ninja gift for Pat, from Efe and the Digital Ninjas.
+
+The game opens at Digital Ninjas HQ, where Efe and the team (John, Fee, Dulce, Lorenzo and Jeremy) send Pat off on holiday. She checks the departures board and then runs through 11 stops: Tokyo, Nara, Hong Kong, Ha Long Bay, Seoul, Paris, the Swiss Alps, Rome and the Vatican, the Canadian Rockies, New York and a scuba dive. Along the way she collects iced coffee, shuttlecocks and good dogs. She lands back in Manila for a welcome-home party at the pool hall, and the game ends with her mission report.
 
 ## Play
 
-Open `index.html` in a browser. Tap the screen or press Space to jump. Tap again in the air to double jump. Underwater, each tap swims up.
+Open `index.html` in a browser. Tap the screen or press Space to jump. Tap again in the air to double jump. Underwater, each tap swims up. Tap to move the dialogue along.
 
-It is a single HTML file with no build step and no dependencies. Any static host works, for example GitHub Pages from the `main` branch.
+It is a single HTML file with no build step. The pixel font loads from Google Fonts. Any static host works, for example GitHub Pages from the `main` branch.
 
-## Change the message
+## Change things
 
-Edit `MESSAGE` near the top of the `<script>` in `index.html`.
+- The closing message is `MESSAGE` near the top of the `<script>`.
+- The team's lines are in `INTRO` and `FINALE`.
+- The portraits in `assets/p_*.png` come from `scripts/portraits.py`: `python scripts/portraits.py <photo-folder> assets`.
