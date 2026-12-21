@@ -58,6 +58,8 @@ p{font-size:12px;line-height:2}
 .how{font-size:11px;line-height:2.1;text-align:left;background:#fff;border:3px solid var(--ink);padding:10px 14px;margin:14px 0 20px}
 button.big{font-family:var(--px);font-size:15px;border:4px solid var(--ink);padding:14px 22px;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 5px 0 var(--ink)}
 button.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.endbtns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+button.big.alt{background:var(--teal)}
 .hint{font-size:10px;opacity:.6;margin-top:16px;line-height:1.8}
 .photos{display:flex;justify-content:center;gap:clamp(8px,2.4vw,18px);margin:18px 0;flex-wrap:wrap}
 .polaroid{background:#fff;padding:7px 7px 30px;border:3px solid var(--ink);width:clamp(140px,30vw,210px);position:relative}
@@ -74,7 +76,7 @@ button.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 .teamh{font-size:10px;margin:8px 0 10px;font-weight:normal;color:#7a7f99}
 .team figure{width:84px}
 .team img{width:52px;height:52px;border:3px solid var(--ink);display:block;margin:0 auto 5px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0 14px}
 .kpi{background:#fff;border:3px solid var(--ink);padding:12px 4px}
 .kpi b{display:block;font-size:18px;margin-bottom:8px}
 .kpi small{font-size:9px;line-height:1.6;display:block}
@@ -144,6 +146,7 @@ button.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
   <div class="album" id="album"></div>
   <div class="kpis">
     <div class="kpi"><b id="kScore">0</b><small>SCORE<br><span id="kBest"></span></small></div>
+    <div class="kpi"><b id="kTime">0:00</b><small>TIME<br><span id="kBestTime"></span></small></div>
     <div class="kpi"><b id="kCoffee">0</b><small>ICED COFFEES</small></div>
     <div class="kpi"><b id="kShuttle">0</b><small>LOCAL TREATS</small></div>
     <div class="kpi"><b id="kNinja">0</b><small>NINJAS SPOTTED</small></div>
@@ -160,7 +163,7 @@ button.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
   <h3 class="teamh">YOUR DIGITAL NINJAS</h3>
   <div class="team" id="teamGrid"></div>
   <div class="from">FROM EFE, YOUR SECRET NINJA,<br>AND ALL YOUR DIGITAL NINJAS</div>
-  <button class="big" id="againBtn">PLAY AGAIN</button>
+  <div class="endbtns"><button class="big" id="againBtn">PLAY AGAIN</button><button class="big alt" id="shareBtn">SHARE SCORE</button></div>
 </div></div>
 
 <script>
@@ -502,6 +505,7 @@ function drawChar(key,x,y,mode,t,o={}){
   if(L.band){ B(4,6,16,2,L.band); const w=Math.floor(t*6)%2; B(2,6,2,2,L.band); B(0,7+w,2,2,L.band); B(-2,6+w*2,2,1,L.band); }
   if(o.talk){ const by=-9+lift+(Math.floor(t*3)%2); P(8,by,8,2,'#fff'); P(9,by+2,6,1,'#fff'); P(10,by+3,4,1,'#fff'); P(11,by+4,2,1,'#fff'); }
   charS.globalCompositeOperation='copy'; charS.drawImage(charB,0,0); charS.globalCompositeOperation='source-in'; charS.fillStyle=outlineCol; charS.fillRect(0,0,64,80); charS.globalCompositeOperation='source-over';
+  if(o.flip){ ctx.translate(2*gx+24,0); ctx.scale(-1,1); }
   for(const [ax,ay] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.drawImage(charSC,gx-ox+ax,gy-oy+ay);
   ctx.drawImage(charB,gx-ox,gy-oy);
   ctx.setTransform(m);
@@ -744,6 +748,7 @@ function drawPhotoCard(){
   ptext(SPOTS[li],W/2,py+h-20,'#14162b',1,'center'); ptext(LEVELS[li].stamp+' . DEC 2026',W/2,py+h-11,'#8a8f9c',1,'center');
   if(photoT<1.2) ptext('SNAP!',W/2,py-12,'#ffffff',2,'center');
 }
+function fmtTime(t){ const m=Math.floor(t/60), s=Math.floor(t%60); return `${m}:${String(s).padStart(2,'0')}`; }
 function addScore(n,x,y,label,col='#ffe27a'){ stats.score+=n; say(label?`${label} +${n}`:`+${n}`,x,y,col); }
 function addItem(type,x,y,sp){ items.push({type,x,y,sp:sp||type,t:Math.random()*6}); stats[type+'Seen']++; }
 function spawn(){
@@ -817,9 +822,9 @@ function updateLevel(dt){
     if(!seenKinds.has(e.kind) && e.x<W-10){ seenKinds.add(e.kind); e.label=4; }
     if(e.label) e.label-=dt;
     const k=box(e,O);
-    if(!e.hit && !clearing && k.l<pb.r && k.r>pb.l && k.t<pb.b && k.b>pb.t){
+    if(k.l<pb.r && k.r>pb.l && k.t<pb.b && k.b>pb.t){
       if(!L.water && p.vy>40 && p.y-p.vy*dt<=k.t+5){ e.dead=true; stats.stomps++; p.vy=-200; p.jumps=1; sfx.stomp(); puff(e.x,k.t,'spark',10); addScore(50,e.x,k.t-8,'STOMP!'); }
-      else if(p.inv<=0){ e.hit=true; hurt(); if(state!=='level') return; } } }
+      else if(p.inv<=0){ hurt(); if(state!=='level') return; } } }
   for(const sh of shots){ sh.x+=sh.vx*dt; for(const e of ents){ const O=OBS[e.kind], k=box(e,O);
     if(!e.dead && sh.hits<3 && sh.x>k.l-4 && sh.x<k.r+4 && sh.y>k.t-10 && sh.y<k.b+10){ e.dead=true; sh.hits++; stats.smashed++; sfx.stomp(); puff(e.x,e.y-6,'spark',12); addScore(50,e.x,e.y-18,'SMASHED!','#bff5ee'); } } }
   shots=shots.filter(sh=>sh.x<W+20 && sh.x>-20 && sh.hits<3);
@@ -859,12 +864,13 @@ function drawLevel(dt){
   for(const sh of shots){ ctx.save(); ctx.translate(q(sh.x),q(sh.y)); ctx.rotate(sh.vx>0?Math.PI/2:-Math.PI/2); spr(SP.shuttle,-SP.shuttle.w/2,-SP.shuttle.h/2); ctx.restore(); R(sh.vx>0?sh.x-12:sh.x+4,sh.y-.5,8,1,'rgba(255,255,255,.6)'); }
   if(!(pat.inv>0 && Math.floor(pat.inv*14)%2===0)){
     const mode=L.water?'swim':state==='photo'?'cheer':(!pat.onGround?'jump':pat.moving?'run':'idle');
-    drawChar('pat',pat.x,pat.y,mode,clock,{dir:pat.dir>0?1:0,goggles:L.water,groundY:L.water?pat.y:G});
+    drawChar('pat',pat.x,pat.y,mode,clock,{dir:1,flip:pat.dir<0,goggles:L.water,groundY:L.water?pat.y:G});
   }
   if(state==='photo') return;   // the polaroid gets the screen to itself
   spawnWeather(L.weather,dt); drawParts(dt); drawFloats(dt);
   for(const c of cams) if(c.x<W-4 && c.x>-12) bubble(c,camY());
   for(let i=0;i<3;i++) spr(i<hearts?SP.heart:SP.heartE,4+i*10,5);
+  ptext(fmtTime(stats.time),5,16,'#ffffff');
   // trip progress: one bar, a tick per country
   R(W/2-52,3,104,19,'rgba(20,22,43,.8)'); ptext(`${L.stamp}  ${li+1}/${LEVELS.length}`,W/2,5,'#ffffff',1,'center');
   R(W/2-46,14,92,4,'rgba(255,255,255,.22)'); R(W/2-46,14,92*(li+Math.min(1,stageDist/LEN()))/LEVELS.length,4,'#2bb3a3');
@@ -1029,6 +1035,10 @@ function showReport(){
   $('album').innerHTML=album.map(p=>`<figure><img src="${p.src}" alt="">${p.cap}<br><span style="color:#8a8f9c">${p.place}</span></figure>`).join('');
   reportShown=true; sfx.win(); show('end');
   const pc=(a,b)=>b?Math.round(a/b*100):100, rc=pc(stats.coffee,stats.coffeeSeen), rs=pc(stats.shuttle,stats.shuttleSeen), rd=pc(stats.pet,stats.petSeen);
+  // faster runs score more: 20 points for every second under 2:30
+  if(!stats.bonusDone){ stats.bonus=Math.max(0,Math.round((150-stats.time)*20)); stats.score+=stats.bonus; stats.bonusDone=true; }
+  let bestT=stats.time; try{ const prev=+localStorage.getItem('patNinjaBestTime')||0; bestT=prev?Math.min(prev,stats.time):stats.time; localStorage.setItem('patNinjaBestTime',bestT); }catch(e){}
+  $('kTime').textContent=fmtTime(stats.time); $('kBestTime').innerHTML=`BONUS +${stats.bonus}<br>${stats.time<=bestT+.01?'FASTEST!':'BEST '+fmtTime(bestT)}`;
   let best=0; try{ best=Math.max(stats.score,+localStorage.getItem('patNinjaBest')||0); localStorage.setItem('patNinjaBest',best); }catch(e){ best=stats.score; }
   $('kScore').textContent=stats.score; $('kBest').textContent=stats.score>=best?'NEW BEST!':'BEST '+best;
   $('kCoffee').textContent=stats.coffee; $('kShuttle').textContent=stats.treat; $('kNinja').textContent=`${stats.ninjas}/${NINJAS}`;
@@ -1054,6 +1064,13 @@ function press(){
   if(state==='level') jump();
 }
 $('startBtn').onclick=startGame;
+$('shareBtn').onclick=async()=>{
+  const text=`I finished Pat's Ninja Quest in ${fmtTime(stats.time)} with ${stats.score} points and spotted ${stats.ninjas}/${NINJAS} ninjas. Can you beat it?`, url=location.href.split('?')[0].split('#')[0];
+  try{ if(navigator.share){ await navigator.share({title:"Pat's Ninja Quest",text,url}); return; }
+    await navigator.clipboard.writeText(`${text} ${url}`); $('shareBtn').textContent='COPIED!'; }
+  catch(e){ if(e&&e.name==='AbortError') return; $('shareBtn').textContent='COPY FAILED'; }
+  setTimeout(()=>$('shareBtn').textContent='SHARE SCORE',2000);
+};
 $('againBtn').onclick=()=>{ album=[]; hideAll(); reportShown=false; finaleStarted=false; confetti=[]; ['bCoffee','bShuttle','bDog','bBounce'].forEach(b=>$(b).style.width='0'); stats=fresh(); li=0; go('board'); };
 $('retryBtn').onclick=()=>{ stats={...snapshot,retries:snapshot.retries+1,time:stats.time}; hideAll(); setupLevel(); };
 $('mute').onclick=e=>{ e.stopPropagation(); muted=!muted; $('mute').classList.toggle('off',muted); };
