@@ -20,6 +20,8 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 #mute{font-family:var(--px);font-size:1.4cqw}
 #mute.off,#musicBtn.off{opacity:.45;text-decoration:line-through}
 #smashBtn{position:absolute;right:15%;bottom:2.4%;height:5.5cqw;min-height:28px;padding:0 1.6cqw;border:0.5cqw solid var(--ink);background:var(--gold);font-family:var(--px);font-size:1.5cqw;cursor:pointer;z-index:3;display:none}
+.tbtn{position:absolute;bottom:2.4%;width:9cqw;height:7cqw;border:0.5cqw solid var(--ink);background:rgba(255,248,236,.85);font-size:3cqw;font-family:Arial,sans-serif;z-index:3;display:none;touch-action:none}
+#touchL{left:1.5%}#touchR{left:12%}
 #dlg{position:absolute;left:2%;right:2%;top:3%;min-height:27%;display:none;gap:2cqw;align-items:center;background:var(--cream);border:0.6cqw solid var(--ink);box-shadow:0 0.6cqw 0 rgba(0,0,0,.35);padding:1.6cqw 2cqw;z-index:2}
 #dlg.show{display:flex}
 #dlgPic{width:13cqw;height:13cqw;flex:none;border:0.5cqw solid var(--ink)}
@@ -38,6 +40,19 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 h1{font-size:clamp(20px,4.6vw,32px);line-height:1.35;margin:14px 0 10px}
 h2{font-size:clamp(16px,3.4vw,22px);line-height:1.4;margin:12px 0}
 .hero{width:120px;height:120px;border:4px solid var(--ink);margin:6px auto 0;display:block}
+.titlecard{max-width:860px;display:flex;gap:clamp(16px,3vw,32px);align-items:center;text-align:left;max-height:calc(100vh - 32px);padding:clamp(14px,2.5vw,26px)}
+.tleft{flex:0 0 40%;text-align:center}
+.tleft h1{font-size:clamp(18px,3.2vw,28px);margin:10px 0}
+.tleft .hero{width:clamp(72px,14vh,112px);height:clamp(72px,14vh,112px);margin:4px auto 16px}
+.tright{flex:1;min-width:0}
+.krow{display:flex;align-items:center;gap:6px;margin:0 0 clamp(6px,1.4vh,11px)}
+.kc{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:28px;padding:0 6px;border:2px solid var(--ink);border-radius:5px;background:#fff;box-shadow:0 3px 0 var(--ink);font-size:11px}
+.kc.wide{min-width:74px}.kc.ar{font-family:Arial,sans-serif;font-size:13px}
+.kt{font-size:11px;margin-left:8px}
+.legend{border-top:3px solid var(--ink);margin-top:12px;padding-top:10px;font-size:10px;line-height:1.5}
+.legend div{display:flex;align-items:center;gap:8px;margin:5px 0}
+.legend img{width:28px;height:28px;object-fit:contain;flex:none}
+@media (max-width:640px){.titlecard{flex-direction:column;max-height:none}.tleft{flex:none}}
 p{font-size:12px;line-height:2}
 .how{font-size:11px;line-height:2.1;text-align:left;background:#fff;border:3px solid var(--ink);padding:10px 14px;margin:14px 0 20px}
 button.big{font-family:var(--px);font-size:15px;border:4px solid var(--ink);padding:14px 22px;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 5px 0 var(--ink)}
@@ -49,11 +64,11 @@ button.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 .polaroid.sq img{aspect-ratio:1}
 .polaroid span{position:absolute;left:0;right:0;bottom:8px;font-size:9px}
 .polaroid:nth-child(1){transform:rotate(-3deg)}.polaroid:nth-child(2){transform:rotate(2deg)}.polaroid:nth-child(3){transform:rotate(-1.5deg)}
-.team{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:6px 0 16px}
-.team figure{margin:0;font-size:9px}
+.team{display:flex;justify-content:center;gap:10px 6px;flex-wrap:wrap;margin:6px 0 16px}
+.team figure{margin:0;font-size:8px;line-height:1.5}
 .teamh{font-size:10px;margin:8px 0 10px;font-weight:normal;color:#7a7f99}
-.team figure{width:64px}
-.team img{width:52px;height:52px;border:3px solid var(--ink);display:block;margin-bottom:5px}
+.team figure{width:84px}
+.team img{width:52px;height:52px;border:3px solid var(--ink);display:block;margin:0 auto 5px}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 14px}
 .kpi{background:#fff;border:3px solid var(--ink);padding:12px 4px}
 .kpi b{display:block;font-size:18px;margin-bottom:8px}
@@ -76,28 +91,31 @@ button.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
   <button id="mute" title="Sound effects on or off" aria-label="Toggle sound effects">FX</button>
   <button id="musicBtn" title="Music on or off" aria-label="Toggle music">&#9835;</button>
   <button id="smashBtn" aria-label="Smash">SMASH</button>
+  <button id="touchL" class="tbtn" aria-label="Run left">&#9664;</button><button id="touchR" class="tbtn" aria-label="Run right">&#9654;</button>
 </div>
 
-<div id="title" class="overlay show"><div class="card">
-  <img class="logo" src="assets/logo.png" alt="Digital Ninjas">
-  <div class="kicker">A SECRET NINJA GIFT &middot; DEC 2026</div>
-  <h1>PAT'S NINJA QUEST</h1>
-  <img class="hero pix" id="heroPic" alt="Pat">
-  <div class="how">
-    <b>KEYBOARD</b><br>
-    SPACE / W / UP &nbsp;jump (press again in the air to double jump)<br>
-    A D / LEFT RIGHT &nbsp;move<br>S / DOWN &nbsp;drop fast<br>
-    E (or Shift) &nbsp;SMASH: fire a shuttlecock<br><br>
-    <b>TOUCH</b><br>
-    Tap to jump &middot; SMASH button bottom right<br><br>
-    <b>HOW IT WORKS</b><br>
-    Angry red eyebrows = enemy. Jump on them or smash them.<br>
-    Grab iced coffee and local treats. Shuttlecocks refill SMASH.<br>
-    Friendly animals (with a heart) give you a heart back.<br>
-    Your teammates cheer from the back lane. They never hurt.
+<div id="title" class="overlay show"><div class="card titlecard">
+  <div class="tleft">
+    <img class="logo" src="assets/logo.png" alt="Digital Ninjas">
+    <div class="kicker">A SECRET NINJA GIFT &middot; DEC 2026</div>
+    <h1>PAT'S NINJA QUEST</h1>
+    <img class="hero pix" id="heroPic" alt="Pat">
+    <button class="big" id="startBtn">PRESS START</button>
   </div>
-  <button class="big" id="startBtn">PRESS START</button>
-  <div class="hint">Sound on is best. Turn your phone sideways.</div>
+  <div class="tright">
+    <div class="krow"><span class="kc">D</span><span class="kc ar">&#9654;</span><span class="kt">hold to run</span></div>
+    <div class="krow"><span class="kc">A</span><span class="kc ar">&#9664;</span><span class="kt">walk back</span></div>
+    <div class="krow"><span class="kc wide">SPACE</span><span class="kc">W</span><span class="kt">jump, twice for double</span></div>
+    <div class="krow"><span class="kc">S</span><span class="kc ar">&#9660;</span><span class="kt">drop fast</span></div>
+    <div class="krow"><span class="kc">E</span><span class="kt">SMASH a shuttlecock</span></div>
+    <div class="legend">
+      <div><img class="pix" id="lgBad" alt=""> red eyebrows: jump on it</div>
+      <div><img class="pix" id="lgGood" alt=""> coffee and treats: points</div>
+      <div><img class="pix" id="lgPet" alt=""> animals: +1 heart</div>
+      <div><img class="pix" id="lgShut" alt=""> shuttles: refill SMASH</div>
+    </div>
+    <div class="hint">Phone: tap to jump, hold the arrows to run.</div>
+  </div>
 </div></div>
 
 <div id="over" class="overlay"><div class="card">
@@ -273,8 +291,8 @@ const TREATS={sushi:'SUSHI!',senbei:'DEER CRACKER!',bao:'BAO!',banhmi:'BANH MI!'
 const PEOPLE = {
   pat:       {name:'PAT', hair:'#1b1516', hs:'long', skin:'#d9a27c', top:'#1f2a4d', ts:'buttons', pants:'#3d5a8a', band:'#e2453c', racket:true, fem:true},
   efe:       {name:'EFE', role:'YOUR SECRET NINJA', hair:'#3a281e', hs:'swept', skin:'#efc3a0', top:'#1c1c24', ts:'ninja', pants:'#1c1c24', shoes:'#444444'},
-  john:      {name:'JOHN', hair:'#d6b47c', hs:'swept', skin:'#f0c09a', beard:'stubble', top:'#2a2a2a'},
-  fee:       {name:'FEE', role:'HR & MANAGER', hair:'#2a1d1a', hs:'long', skin:'#dca27f', top:'#262626', pants:'#262626', shoes:'#555555', fem:true, lips:'#b8404a'},
+  john:      {name:'JOHN', hair:'#7a5636', hs:'messy', skin:'#f0c4a0', beard:'stubble', top:'#2b2b30'},
+  fee:       {name:'FEE', hair:'#241a16', hs:'bob', skin:'#eebf9e', top:'#1a1a1e', ts:'blazer', glasses:true, hoops:true, fem:true, lips:'#c23a4a'},
   dulce:     {name:'DULCE', hair:'#151112', hs:'bob', skin:'#dba985', top:'#1a1a1a', fem:true, lips:'#b8404a', faceW:14},
   lorenzo:   {name:'LORENZO', hair:'#121014', hs:'short', skin:'#c98f68', top:'#6f7f93'},
   jeremy:    {name:'JEREMY', hair:'#141010', hs:'swept', skin:'#d9a37a', top:'#1d2438', ts:'suit'},
@@ -292,10 +310,8 @@ const PEOPLE = {
   deepika:   {name:'DEEPIKA', hair:'#15110e', hs:'long', skin:'#c99070', top:'#141416', ts:'lace', line:'THAT JUMP WAS PURE MAGIC!', fem:true, faceW:12},
   pooja:     {name:'POOJA', hair:'#4a2a1a', hs:'long', skin:'#d6a27c', top:'#d6246e', line:'COFFEE AND DOGS? MY TRIP!', fem:true, lips:'#c2305a'},
   melby:     {name:'MELBY', role:'HEAD OF ANALYSTS', hair:'#2a1a14', hs:'bob', bangs:true, skin:'#f2cdb0', top:'#9a9aa4', ts:'check', line:'JUMP HIGHER! TRUST ME.', fem:true},
-  fiona:     {name:'FIONA', role:'HEAD OF STRATEGY', hair:'#241a16', hs:'bob', skin:'#eebf9e', top:'#1a1a1e', ts:'blazer', glasses:true, hoops:true, line:'BUZZING FOR YOU, PAT!', fem:true, lips:'#c23a4a'},
   pradip:    {name:'PRADIP', hair:'#1a1410', hs:'swept', skin:'#b98358', beard:'full', top:'#f2efe6', ts:'collar', line:'ROI ON THIS TRIP: HUGE!', smile:'closed'},
   alvis:     {name:'ALVIS', hair:'#1a1412', hs:'long', bangs:true, skin:'#f0c8a8', top:'#f4f1ea', line:'GLADIATOR FORM! NICE!', fem:true},
-  jonathan:  {name:'JONATHAN', hair:'#7a5636', hs:'messy', skin:'#f0c4a0', beard:'stubble', top:'#2b2b30', line:"I'D HAVE CYCLED HERE."},
   meenakshi: {name:'MEENAKSHI', hair:'#4a2e1c', hairL:'#c9a066', hs:'long', skin:'#dcaa86', top:'#2a2a2e', line:'BOOTCAMP PACE! LOVE IT!', fem:true},
   ryan:      {name:'RYAN', hair:'#3a2618', hs:'curly', skin:'#e8b892', beard:'mous', top:'#8fb4e0', ts:'open', line:"TRENDING: PAT'S HOLIDAY!"},
   mitchelle: {name:'MITCHELLE', hair:'#a87a48', hs:'dreads', skin:'#7a4a30', top:'#58603e', line:'RIGHT ON TARGET!', fem:true},
@@ -545,7 +561,7 @@ const LEVELS = [
   {name:'NEW YORK CITY', board:'NEW YORK US', stamp:'NYC', quip:'LADY LIBERTY IS TRACKING YOUR PACE.', sky:['#5aa8f5','#9fcfff','#dff1ff'], top:'#5c6170', ground:'#7b8090', far:'nyc', mid:'nyc', period:34, obs:['algo','email','wall','bot','budget'], treats:['hotdog'], pet:'dog'},
   {name:'THE DEEP BLUE', board:'SCUBA DIVE', stamp:'DIVE', quip:'SWIM UP AND DOWN. MIND THE JELLIES.', sky:['#2aa3dc','#1679b0','#0d4f80','#06345e'], top:'#d1bb7f', ground:'#e2cf98', far:'sea', mid:'sea', period:54, obs:['jelly','jelly','puffer','crab'], treats:['shell'], pet:'turtle', dark:true, weather:'bubbles', water:true},
 ];
-const CAMEOS=[['michel','argie'],['elizabeth','putri'],['norie','fatih','wasim'],['katherine','andrea'],['adityar','kelsie'],['deepika','pooja'],['melby','fiona'],['pradip','alvis'],['jonathan','meenakshi'],['ryan','mitchelle','adityap'],['adam']];
+const CAMEOS=[['michel','argie'],['elizabeth','putri'],['norie','fatih','wasim'],['katherine','andrea'],['adityar','kelsie'],['deepika','pooja'],['melby'],['pradip','alvis'],['meenakshi'],['ryan','mitchelle','adityap'],['adam']];
 LEVELS.forEach((l,i)=>l.cameos=CAMEOS[i]);
 const NINJAS=CAMEOS.flat().length;
 const skyCache={};
@@ -611,7 +627,7 @@ let ents=[], items=[], floats=[], parts=[], confetti=[], cams=[], camIdx=0;
 let introDone=false, exiting=false, finaleStarted=false, reportShown=false;
 const pat={x:64,y:G,vy:0,onGround:true,jumps:0,inv:0,coyote:0,buffer:0};
 const fresh=()=>({score:0,ninjas:0,coffee:0,coffeeSeen:0,shuttle:0,shuttleSeen:0,pet:0,petSeen:0,treat:0,treatSeen:0,stomps:0,smashed:0,power:1,hits:0,retries:0,time:0});
-const keys={left:false,right:false,down:false}; let stamp=null; const seenItems=new Set(); let shots=[]; const seenKinds=new Set();
+const keys={left:false,right:false,down:false}; let touchL=false, touchR=false; let stamp=null; const seenItems=new Set(); let shots=[]; const seenKinds=new Set();
 let stats=fresh(), snapshot=fresh();
 const TEAM=['efe','john','fee','dulce','lorenzo','jeremy'];
 
@@ -637,9 +653,8 @@ const FINALE=[
   ['dulce',"We saved you a seat. And the gyoza."],
   ['lorenzo',"Pool table's ready. Winner picks the next trip?"],
   ['jeremy',"Told you gyoza was on me."],
-  ['fee',"HR confirms it. You earned every single stamp."],
+  ['fee',"Strategy for 2027: more holidays."],
   ['melby',"Head of Analysts here. The data says: legend."],
-  ['fiona',"Strategy for 2027: more holidays."],
   ['john',"Best campaign of the year. Merry Christmas, Pat!"],
   ['pat',"Best. Holiday. Ever."],
   ['efe',"Merry Christmas from your Secret Ninja! Here's your mission report."],
@@ -668,7 +683,7 @@ function newCountry(){
 }
 function setupLevel(){
   const L=LEVELS[li]; hearts=3; parts=[]; floats=[];
-  pat.x=48; pat.vy=0; pat.inv=0; pat.jumps=0; pat.buffer=0; pat.y=L.water?G-40:G; pat.onGround=!L.water;
+  pat.x=48; pat.moving=false; pat.dir=1; pat.vy=0; pat.inv=0; pat.jumps=0; pat.buffer=0; pat.y=L.water?G-40:G; pat.onGround=!L.water;
   newCountry(); go('level'); flash=.4;
 }
 function addScore(n,x,y,label,col='#ffe27a'){ stats.score+=n; say(label?`${label} +${n}`:`+${n}`,x,y,col); }
@@ -715,10 +730,14 @@ function hurt(){
 
 function updateLevel(dt){
   const L=LEVELS[li], p=pat;
-  stats.time+=dt; stageT+=dt; speed=L.water?85:95+li*3;
-  worldDist+=speed*dt; if(!clearing) stageDist+=speed*dt;
+  stats.time+=dt; stageT+=dt;
   p.inv=Math.max(0,p.inv-dt); p.coyote=Math.max(0,p.coyote-dt); p.buffer=Math.max(0,p.buffer-dt);
-  const mv=(keys.right?1:0)-(keys.left?1:0); p.x=Math.max(16,Math.min(230,p.x+mv*95*dt));
+  // Pat moves only while you hold a direction. Past the middle the world scrolls instead.
+  const run=L.water?85:100+li*2, mv=(keys.right||touchR?1:0)-(keys.left||touchL?1:0), SCROLL_X=120;
+  speed=0; p.moving=mv!==0; p.dir=mv<0?-1:mv>0?1:(p.dir||1);
+  if(mv>0){ if(p.x<SCROLL_X) p.x=Math.min(SCROLL_X,p.x+run*dt); else speed=run; }
+  if(mv<0) p.x=Math.max(16,p.x-run*.8*dt);
+  worldDist+=speed*dt; stageDist+=speed*dt;
   if(keys.down){ if(L.water) p.vy+=500*dt; else if(!p.onGround) p.vy+=900*dt; }
   if(L.water){ p.vy=Math.min(110,Math.max(-150,p.vy+300*dt)); p.y+=p.vy*dt; if(p.y<44){ p.y=44; p.vy=Math.max(0,p.vy); } if(p.y>G){ p.y=G; p.vy=0; } if(Math.random()<dt*2) puff(p.x+5,p.y-22,'bubble',1); }
   else { p.vy+=640*dt; p.y+=p.vy*dt;
@@ -784,8 +803,8 @@ function drawLevel(dt){
     if(it.type==='pet') spr(SP.heart,it.x-SP.heart.w/2,y-s.h/2-9+Math.sin(clock*4)); }
   for(const sh of shots){ ctx.save(); ctx.translate(q(sh.x),q(sh.y)); ctx.rotate(Math.PI/2); spr(SP.shuttle,-SP.shuttle.w/2,-SP.shuttle.h/2); ctx.restore(); R(sh.x-12,sh.y-.5,8,1,'rgba(255,255,255,.6)'); }
   if(!(pat.inv>0 && Math.floor(pat.inv*14)%2===0)){
-    const mode=L.water?'swim':(pat.onGround?'run':'jump');
-    drawChar('pat',pat.x,pat.y,mode,clock,{dir:1,goggles:L.water,groundY:L.water?pat.y:G});
+    const mode=L.water?'swim':(!pat.onGround?'jump':pat.moving?'run':'idle');
+    drawChar('pat',pat.x,pat.y,mode,clock,{dir:pat.dir>0?1:0,goggles:L.water,groundY:L.water?pat.y:G});
   }
   spawnWeather(L.weather,dt); drawParts(dt); drawFloats(dt);
   for(const c of cams) if(c.x<W-4 && c.x>-12) bubble(c,camY());
@@ -801,10 +820,10 @@ function drawLevel(dt){
   circ(W-41,23.5,3.5,'#111111'); R(W-44.5,22.5,7,2,'#ffffff'); R(W-43,23,1,1,'#111'); R(W-40,23,1,1,'#111'); ptext(`${stats.ninjas}/${NINJAS}`,W-35,21,'#fff');
   R(W-104,33,101,14,'rgba(20,22,43,.8)'); ptext('SMASH E',W-100,37,'#ffcf4a');
   for(let i=0;i<3;i++){ ctx.globalAlpha=i<stats.power?1:.25; spr(SP.shuttle,W-46+i*11,34); ctx.globalAlpha=1; }
-  if(li===0 && stageT>2.6 && stageT<10.5){ const yy=56;
+  if(li===0 && stageDist<LEN()*.9 && (stageT>2.6||stageDist>0)){ const yy=56;
     R(W/2-118,yy,236,38,'rgba(20,22,43,.88)'); R(W/2-118,yy,236,1,'#ffcf4a'); R(W/2-118,yy+37,236,1,'#ffcf4a');
-    ptext('SPACE W UP: JUMP (TWICE = DOUBLE JUMP)',W/2,yy+5,'#ffffff',1,'center');
-    ptext('A D LEFT RIGHT: MOVE  S DOWN: DROP',W/2,yy+15,'#ffffff',1,'center');
+    ptext('HOLD D OR RIGHT TO RUN',W/2,yy+5,'#ffffff',1,'center');
+    ptext('SPACE W UP: JUMP (TWICE = DOUBLE)',W/2,yy+15,'#ffffff',1,'center');
     ptext('E: SMASH   RED EYEBROWS = ENEMY',W/2,yy+25,'#ffcf4a',1,'center'); }
   if(stageT<2.4){ const yy=Math.round(56-Math.max(0,.25-stageT)*80);
     R(W/2-104,yy,208,38,'rgba(20,22,43,.88)'); R(W/2-104,yy,208,1,'#ffcf4a'); R(W/2-104,yy+37,208,1,'#ffcf4a');
@@ -928,6 +947,7 @@ function frame(ts){
   const LL=LEVELS[Math.min(li,LEVELS.length-1)];
   outlineCol = (state==='level'||state==='over') ? (LL.dark?'#fff8ec':'#14162b') : (state==='finale'||state==='board') ? '#fff8ec' : '#14162b';
   $('smashBtn').style.display = state==='level' ? 'block' : 'none';
+  for(const b of ['touchL','touchR']) $(b).style.display = state==='level' && COARSE ? 'block' : 'none';
   ctx.save();
   if(shake>0){ shake-=dt; ctx.translate(Math.round(rand(-2,2)),Math.round(rand(-2,2))); }
   if(state==='title'){ drawHQ(); drawTeamRow('idle'); drawChar('pat',64,G,'idle',clock); }
@@ -961,6 +981,7 @@ function showReport(){
 }
 
 $('heroPic').src=portraits.pat;
+$('lgBad').src=SP.bot.toDataURL(); $('lgGood').src=SP.coffee.toDataURL(); $('lgPet').src=SP.dog.toDataURL(); $('lgShut').src=SP.shuttle.toDataURL();
 { const ic=document.createElement('link'); ic.rel='icon'; ic.href=portraits.pat; document.head.appendChild(ic); }
 Object.keys(PEOPLE).filter(k=>k!=='pat').forEach(k=>{ const f=document.createElement('figure'); f.innerHTML=`<img class="pix" src="${portraits[k]}" alt="">${PEOPLE[k].name}`; $('teamGrid').appendChild(f); });
 
@@ -993,6 +1014,10 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{ if(MOVE[e.code]) keys[MOVE[e.code]]=false; });
 addEventListener('blur',()=>{ keys.left=keys.right=keys.down=false; });
+const COARSE=matchMedia('(pointer:coarse)').matches;
+for(const [id,set] of [['touchL',v=>touchL=v],['touchR',v=>touchR=v]]){ const b=$(id);
+  b.addEventListener('pointerdown',e=>{ e.stopPropagation(); e.preventDefault(); set(true); });
+  for(const ev of ['pointerup','pointercancel','pointerleave']) b.addEventListener(ev,()=>set(false)); }
 $('smashBtn').addEventListener('pointerdown',e=>{ e.stopPropagation(); e.preventDefault(); smash(); });
 </script>
 </body>

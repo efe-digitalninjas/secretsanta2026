@@ -2,16 +2,16 @@
 
 A pixel-art Secret Ninja gift for Pat, from Efe and the Digital Ninjas.
 
-The game opens at Digital Ninjas HQ, where Efe, John, Fee, Dulce, Lorenzo and Jeremy send Pat off on holiday. The other 23 ninjas hide along the route and cheer when she runs past. She checks the departures board and then runs through 11 stops in one continuous run of about 70 seconds: Tokyo, Nara, Hong Kong, Ha Long Bay, Seoul, Paris, the Swiss Alps, Rome and the Vatican, the Canadian Rockies, New York and a scuba dive. Along the way she collects iced coffee, shuttlecocks and good dogs. She lands back in Manila for a welcome-home party at the pool hall with the whole team, and the game ends with her mission report.
+The game opens at Digital Ninjas HQ, where Efe, John, Fee, Dulce, Lorenzo and Jeremy send Pat off on holiday. The other 21 ninjas hide along the route and cheer when she runs past. She checks the departures board and then runs through 11 stops in one continuous run of about 70 seconds: Tokyo, Nara, Hong Kong, Ha Long Bay, Seoul, Paris, the Swiss Alps, Rome and the Vatican, the Canadian Rockies, New York and a scuba dive. Along the way she collects iced coffee, shuttlecocks and good dogs. She lands back in Manila for a welcome-home party at the pool hall with the whole team, and the game ends with her mission report.
 
 ## Play
 
 Open `index.html` in a browser.
 
 - Space, W or Up: jump (again in the air to double jump). Underwater, each press swims up.
-- A D or Left Right: move. S or Down: drop fast.
+- Hold D or Right to run (Pat stands still otherwise), A or Left to walk back. S or Down: drop fast.
 - E or Shift: SMASH, which fires a shuttlecock. Shuttlecocks you collect refill it.
-- On a phone: tap to jump and use the SMASH button.
+- On a phone: tap to jump, hold the arrow buttons to run, and use the SMASH button.
 
 Points: coffee 10, local treat 25, shuttlecock 15, teammate spotted 20, enemy stomped or smashed 50, friendly animal 100, country finished 100. The best score is kept in the browser. Dying restarts the current country.
 
