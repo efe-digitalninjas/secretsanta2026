@@ -707,7 +707,7 @@ function startGame(){ album=[]; stats=fresh(); li=0; pat.x=-10; introDone=false;
 // The whole trip is one run: each country flows into the next. Dying restarts the current country.
 function newCountry(){
   const L=LEVELS[li]; stageDist=0; stageT=0; finishing=false; clearing=false; nextSpawn=120;
-  dogAt=LEN()*rand(.35,.65); dogDone=false; ents=[]; items=[]; cams=[]; camIdx=0; shots=[];
+  dogAt=LEN()*rand(.22,.45); dogDone=false; ents=[]; items=[]; cams=[]; camIdx=0; shots=[];
   if(L.water){ pat.y=G-40; pat.vy=0; pat.onGround=false; }
   snapshot={...stats};
 }
@@ -719,6 +719,8 @@ function setupLevel(){
 // ---------- the photo stop at each landmark ----------
 const SPOTS=['MOUNT FUJI','KOFUKU-JI PAGODA','VICTORIA HARBOUR','HA LONG BAY','N SEOUL TOWER','EIFFEL TOWER','THE SWISS ALPS',"ST PETER'S + COLOSSEUM",'LAKE LOUISE','STATUE OF LIBERTY','THE CORAL REEF'];
 let album=[], photoT=0, photoImg=null;
+// The landmark slides in over the country and keeps coming until Pat reaches it.
+function landmarkX(){ return W*.56+(1-stageDist/LEN())*W*.5; }
 function takePhoto(L){
   // render a clean frame (no HUD or text) with Pat posing, and keep it as the photo
   ctx.setTransform(2,0,0,2,0,0); drawLevelBg(L);
@@ -801,7 +803,8 @@ function updateLevel(dt){
     else if(p.onGround){ p.onGround=false; p.coyote=.08; } }
   nextSpawn-=speed*dt; if(nextSpawn<=0 && stageDist<LEN()-140){ spawn(); nextSpawn=rand(105,175)*(speed/95)*(L.water?1.15:1); }
   if(stamp) stamp.t+=dt;
-  if(stageDist>=LEN()){ takePhoto(L); return; }
+  // photo only once Pat is at the landmark and nothing collectable is left ahead of her
+  if(stageDist>=LEN() && landmarkX()<=p.x+36 && !items.some(it=>it.x>p.x-6 && it.x<W+20)){ takePhoto(L); return; }
   const CL=L.cameos;
   if(camIdx<CL.length && stageDist>=LEN()*.62*(camIdx+1)/(CL.length+.5) && !ents.some(e=>e.x>W-80) && !cams.some(c=>c.x>W-150)){ cams.push({key:CL[camIdx],x:W+14,cheered:false}); camIdx++; nextSpawn=Math.max(nextSpawn,120); }
   for(const c of cams){ c.x-=speed*dt; if(!c.cheered && c.x<p.x+46){ c.cheered=true; stats.ninjas++; stats.score+=20; sfx.cheer(); } }
@@ -834,7 +837,7 @@ function updateLevel(dt){
 // ---------- drawing: level ----------
 function drawLevelBg(L){
   ctx.drawImage(skyFor(L.sky),0,0,W,G);
-  FAR[L.far](Math.round(W*.56+Math.max(0,1-stageDist/LEN())*W*.5));
+  FAR[L.far](Math.round(landmarkX()));
   const off=worldDist*.4, P=L.period; for(let i=Math.floor(off/P)-1;;i++){ const x=Math.round(i*P-off); if(x>W) break; MID[L.mid](x,i); }
   if(!L.water){ R(0,G-9,W,9,shade(L.ground,14)); R(0,G-9,W,1,shade(L.ground,-18)); }
   R(0,G,W,2,L.top); R(0,G+2,W,H-G-2,L.ground);
