@@ -899,10 +899,9 @@ function drawLevel(dt){
     ptext('VISITED',cx+j,cy-10,'#d33b33',1,'center'); ptext(stamp.name,cx+j,cy-3,'#d33b33',1,'center'); ptext('+100',cx+j,cy+5,'#d33b33',1,'center'); }
 }
 function bubble(c,y){
-  const P=PEOPLE[c.key], w=Math.max(P.name.length,P.line.length)*TXT+26, h=20, top=y-22-h-6, bx=Math.max(3,Math.min(W-w-3,c.x-w/2));
+  const P=PEOPLE[c.key], w=Math.max(P.name.length,P.line.length)*TXT+9, h=20, top=y-22-h-6, bx=Math.max(3,Math.min(W-w-3,c.x-w/2));
   R(bx-1,top-1,w+2,h+2,'#14162b'); R(bx,top,w,h,'#fff8ec'); R(c.x-2.5,top+h,5,1.5,'#fff8ec'); R(c.x-1.5,top+h+1.5,3,1.5,'#fff8ec');
-  ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high'; ctx.drawImage(portraitImg[c.key],bx+2,top+2,16,16); ctx.imageSmoothingEnabled=false;
-  ptext(P.name,bx+21,top+4,'#e2453c'); ptext(P.line,bx+21,top+12,'#14162b');
+  ptext(P.name,bx+4,top+4,'#e2453c'); ptext(P.line,bx+4,top+12,'#14162b');
 }
 function spawnWeather(w,dt){
   if(w && state==='level' && Math.random()<dt*(w==='bubbles'?5:12)){
