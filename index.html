@@ -400,11 +400,12 @@ function drawPortrait(key,idx){
   // eyes, brows, nose
   const ey=30, iris=L.iris||'#4a2e1e', browC=hs==='bald'?'#7a6450':shade(hr,hr>'#9'?-60:-8);
   for(const [x0,outer] of [[cx-9,-1],[cx+4,5]]){
-    for(let i=0;i<5;i++) set(x0+i,ey-1,K); for(let i=1;i<4;i++) set(x0+i,ey-3,skS);
-    set(x0,ey,'#f6f1ea'); set(x0+1,ey,iris); set(x0+2,ey,K); set(x0+3,ey,K); set(x0+4,ey,'#f6f1ea'); set(x0+2,ey,'#ffffff');
-    set(x0,ey+1,mix('#f6f1ea',sk,.5)); set(x0+1,ey+1,iris); set(x0+2,ey+1,iris); set(x0+3,ey+1,shade(iris,-15)); set(x0+4,ey+1,mix('#f6f1ea',sk,.5));
-    if(L.fem){ set(x0+outer,ey-2,K); set(x0+outer+(outer<0?-1:1),ey-3,K); }
-    const bx=x0, by=ey-5; for(let i=0;i<5;i++) set(bx+i,by+(outer<0?(i===0?1:0):(i===4?1:0)),browC); if(!L.fem) for(let i=1;i<4;i++) set(bx+i,by-1,browC);
+    // soft upper lid, white either side of a round iris, pupil in the middle, one highlight
+    set(x0,ey-1,skS); for(let i=1;i<4;i++) set(x0+i,ey-1,K); set(x0+4,ey-1,skS);
+    set(x0,ey,'#f6f1ea'); set(x0+1,ey,'#ffffff'); set(x0+2,ey,K); set(x0+3,ey,iris); set(x0+4,ey,'#f6f1ea');
+    set(x0+1,ey+1,iris); set(x0+2,ey+1,shade(iris,-20)); set(x0+3,ey+1,iris);
+    if(L.fem) set(x0+outer,ey-1,K);
+    const bx=x0, by=ey-5; for(let i=0;i<5;i++) set(bx+i,by+(i===0||i===4?1:0),browC); if(!L.fem) for(let i=1;i<4;i++) set(bx+i,by-1,browC);
   }
   for(let y=ey+2;y<=ey+5;y++) set(cx+1,y,skS); set(cx,ey+5,skH); set(cx-2,ey+6,skD); set(cx+2,ey+6,skD); for(let x=cx-1;x<=cx+1;x++) set(x,ey+7,skS);
   set(cx-9,ey+5,mix(sk,'#e05a6a',.35)); set(cx-8,ey+5,mix(sk,'#e05a6a',.35)); set(cx+8,ey+5,mix(sk,'#e05a6a',.3)); set(cx+9,ey+5,mix(sk,'#e05a6a',.3));
@@ -496,7 +497,7 @@ function drawChar(key,x,y,mode,t,o={}){
   const ex=o.dir===1?1:0, bc=hs==='bald'?'#7a6450':hairD;
   B(7,9,3,1,bc); B(14,9,3,1,bc);
   if(o.goggles){ B(5,10,14,5,'#14162b'); B(6,11,5,3,'#8fd3ff'); B(13,11,5,3,'#8fd3ff'); B(20,0,2,15,'#ffb02e'); }
-  else { B(7,11,3,2,'#ffffff'); B(14,11,3,2,'#ffffff'); B(8+ex,11,2,2,ink); B(15+ex,11,2,2,ink); }
+  else { B(7+ex,11,2,2,ink); B(15+ex,11,2,2,ink); B(7+ex,11,1,1,'#ffffff'); B(15+ex,11,1,1,'#ffffff'); }
   if(L.glasses){ const g='#111'; for(const gx of [6,13]){ B(gx,10,5,1,g); B(gx,13,5,1,g); B(gx,10,1,4,g); B(gx+4,10,1,4,g); } B(11,11,2,1,g); }
   B(11,14,2,1,skD); B(6,14,2,1,'rgba(240,110,110,.45)'); B(16,14,2,1,'rgba(240,110,110,.45)');
   if(L.beard==='full'){ B(5,13,2,5,bc); B(17,13,2,5,bc); B(6,16,12,3,bc); B(8,19,8,1,bc); B(9,15,6,1,bc); }
@@ -802,8 +803,8 @@ function updateLevel(dt){
   const run=L.water?85:100+li*2, mv=(keys.right||touchR?1:0)-(keys.left||touchL?1:0), SCROLL_X=120;
   speed=0; p.moving=mv!==0; p.dir=mv<0?-1:mv>0?1:(p.dir||1);
   if(mv>0){ if(p.x<SCROLL_X) p.x=Math.min(SCROLL_X,p.x+run*dt); else speed=run; }
-  if(mv<0) p.x=Math.max(16,p.x-run*.8*dt);
-  worldDist+=speed*dt; stageDist+=speed*dt;
+  if(mv<0){ if(p.x>60 || stageDist<=0) p.x=Math.max(16,p.x-run*.8*dt); else speed=-run*.8; }
+  worldDist+=speed*dt; stageDist=Math.max(0,stageDist+speed*dt);
   if(keys.down){ if(L.water) p.vy+=500*dt; else if(!p.onGround) p.vy+=900*dt; }
   if(L.water){ p.vy=Math.min(110,Math.max(-150,p.vy+300*dt)); p.y+=p.vy*dt; if(p.y<44){ p.y=44; p.vy=Math.max(0,p.vy); } if(p.y>G){ p.y=G; p.vy=0; } if(Math.random()<dt*2) puff(p.x+5,p.y-22,'bubble',1); }
   else { p.vy+=640*dt; p.y+=p.vy*dt;
@@ -816,7 +817,7 @@ function updateLevel(dt){
   const CL=L.cameos;
   if(camIdx<CL.length && stageDist>=LEN()*.62*(camIdx+1)/(CL.length+.5) && !ents.some(e=>e.x>W-80) && !cams.some(c=>c.x>W-150)){ cams.push({key:CL[camIdx],x:W+14,cheered:false}); camIdx++; nextSpawn=Math.max(nextSpawn,120); }
   for(const c of cams){ c.x-=speed*dt; if(!c.cheered && c.x<p.x+46){ c.cheered=true; stats.ninjas++; stats.score+=20; sfx.cheer(); } }
-  cams=cams.filter(c=>c.x>-40);
+  cams=cams.filter(c=>c.x>-220);
   const pb={l:p.x-4,r:p.x+4,t:p.y-21,b:p.y-1};
   const box=(e,O)=>{ const air=O.float||O.fly||L.water&&e.kind!=='crab'; return {l:e.x-O.w/2+2,r:e.x+O.w/2-2,t:(air?e.y-O.h/2:e.y-O.h)+2,b:air?e.y+O.h/2-1:e.y}; };
   for(const e of ents){ const O=OBS[e.kind]; e.x-=(speed+(O.walk||0))*dt; e.t+=dt;
@@ -831,7 +832,7 @@ function updateLevel(dt){
   for(const sh of shots){ sh.x+=sh.vx*dt; for(const e of ents){ const O=OBS[e.kind], k=box(e,O);
     if(!e.dead && sh.hits<3 && sh.x>k.l-4 && sh.x<k.r+4 && sh.y>k.t-10 && sh.y<k.b+10){ e.dead=true; sh.hits++; stats.smashed++; sfx.stomp(); puff(e.x,e.y-6,'spark',12); addScore(50,e.x,e.y-18,'SMASHED!','#bff5ee'); } } }
   shots=shots.filter(sh=>sh.x<W+20 && sh.x>-20 && sh.hits<3);
-  ents=ents.filter(e=>!e.dead && e.x>-30);
+  ents=ents.filter(e=>!e.dead && e.x>-220);
   for(const it of items){ it.x-=speed*dt; it.t+=dt; const cy=it.y+Math.round(Math.sin(it.t*4));
     const cx=Math.max(pb.l,Math.min(it.x,pb.r)), cyy=Math.max(pb.t,Math.min(cy,pb.b));
     if((it.x-cx)**2+(cy-cyy)**2<5*5){ it.got=true; stats[it.type]++; puff(it.x,cy,'spark',6);
@@ -839,7 +840,7 @@ function updateLevel(dt){
       if(it.type==='shuttle'){ sfx.shuttle(); if(stats.power<3) stats.power++; addScore(15,it.x,it.y-10,'+1 SMASH','#bff5ee'); }
       if(it.type==='treat'){ sfx.coffee(); addScore(25,it.x,it.y-10,TREATS[it.sp]); }
       if(it.type==='pet'){ sfx.dog(); if(hearts<3) hearts++; addScore(100,it.x,it.y-14,PETS[it.sp]); } } }
-  items=items.filter(it=>!it.got && it.x>-20);
+  items=items.filter(it=>!it.got && it.x>-220);
 }
 
 // ---------- drawing: level ----------
@@ -900,7 +901,7 @@ function drawLevel(dt){
 function bubble(c,y){
   const P=PEOPLE[c.key], w=Math.max(P.name.length,P.line.length)*TXT+26, h=20, top=y-22-h-6, bx=Math.max(3,Math.min(W-w-3,c.x-w/2));
   R(bx-1,top-1,w+2,h+2,'#14162b'); R(bx,top,w,h,'#fff8ec'); R(c.x-2.5,top+h,5,1.5,'#fff8ec'); R(c.x-1.5,top+h+1.5,3,1.5,'#fff8ec');
-  ctx.drawImage(portraitImg[c.key],bx+2,top+2,16,16);
+  ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high'; ctx.drawImage(portraitImg[c.key],bx+2,top+2,16,16); ctx.imageSmoothingEnabled=false;
   ptext(P.name,bx+21,top+4,'#e2453c'); ptext(P.line,bx+21,top+12,'#14162b');
 }
 function spawnWeather(w,dt){
