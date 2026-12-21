@@ -6,6 +6,9 @@ The game opens at Digital Ninjas HQ, where Efe, John, Fee, Dulce, Lorenzo and Je
 
 ## Play
 
+Live: https://efe-digitalninjas.github.io/secretsanta2026/
+
+
 Open `index.html` in a browser.
 
 - Space, W or Up: jump (again in the air to double jump). Underwater, each press swims up.
