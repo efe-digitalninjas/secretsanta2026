@@ -311,7 +311,7 @@ const TREATS={sushi:'SUSHI!',senbei:'DEER CRACKER!',bao:'BAO!',banhmi:'BANH MI!'
 // ---------- characters ----------
 // hs: hair style, ts: outfit. "line" is what each ninja shouts when Pat runs past.
 const PEOPLE = {
-  pat:       {name:'PAT', hair:'#1b1516', hs:'long', skin:'#d9a27c', top:'#1f2a4d', ts:'buttons', pants:'#3d5a8a', band:'#e2453c', racket:true, fem:true},
+  pat:       {name:'PAT', hair:'#1b1516', hs:'shoulder', skin:'#d9a27c', top:'#1f2a4d', ts:'buttons', pants:'#3d5a8a', band:'#e2453c', racket:true, fem:true},
   efe:       {name:'EFE', role:'YOUR SECRET NINJA', hair:'#3a281e', hs:'swept', skin:'#efc3a0', top:'#1c1c24', ts:'ninja', pants:'#1c1c24', shoes:'#444444'},
   john:      {name:'JOHN', hair:'#7a5636', hs:'messy', skin:'#f0c4a0', beard:'stubble', top:'#2b2b30'},
   fee:       {name:'FEE', hair:'#241a16', hs:'bob', skin:'#eebf9e', top:'#1a1a1e', ts:'blazer', glasses:true, hoops:true, fem:true, lips:'#c23a4a'},
@@ -321,7 +321,7 @@ const PEOPLE = {
   michel:    {name:'MICHEL', hair:'#16120f', hs:'bob', bangs:true, skin:'#e8b892', top:'#b8323a', ts:'check', line:'GANBATTE, PAT!', fem:true, smile:'closed'},
   argie:     {name:'ARGIE', hair:'#7a4a2a', hs:'long', skin:'#e0a882', top:'#1e1e22', line:"KARAOKE TONIGHT? I'M IN!", fem:true, faceW:14},
   elizabeth: {name:'ELIZABETH', hair:'#3a2418', hs:'long', skin:'#f2d0b8', top:'#1a1a1e', line:'CUTE DEER. CAVOODLES CUTER.', fem:true, faceW:12, smile:'closed'},
-  putri:     {name:'PUTRI', hair:'#18151c', hs:'hijab', skin:'#f0c6a5', top:'#18151c', line:"HOLD STILL, I'M PAINTING!", fem:true, lips:'#c8606a'},
+  putri:     {name:'PUTRI', hair:'#6a5684', hs:'hijab', skin:'#f0c6a5', top:'#22222a', pants:'#2b2b33', line:"HOLD STILL, I'M PAINTING!", fem:true, lips:'#c8606a'},
   norie:     {name:'NORIE', hair:'#2a1a12', hs:'long', skin:'#c88c64', top:'#2a3fa0', line:'SO... TELL ME EVERYTHING!', fem:true},
   fatih:     {name:'FATIH', hair:'#15110e', hs:'messy', skin:'#b88660', beard:'mous', top:'#3d5878', ts:'denim', line:'BETTER THAN A MOVIE!', faceW:12, smile:'closed'},
   wasim:     {name:'WASIM', hair:'#15110e', hs:'short', skin:'#9a6644', beard:'full', top:'#2d3a6a', ts:'stripes', line:"I'D DANCE, BUT... YOU KNOW.", faceW:14},
@@ -350,7 +350,7 @@ function drawPortrait(key,idx){
   const fill=(test,c)=>{ for(let y=0;y<N;y++) for(let x=0;x<N;x++) if(test(x,y)) set(x,y,typeof c==='function'?c(x,y):c); };
   const sk=L.skin, skS=shade(sk,-26), skD=shade(sk,-50), skH=shade(sk,16);
   const hr=L.hair, hrS=shade(hr,-24), hrH=shade(hr,hr<'#4'?26:30), top=L.top, topS=shade(top,-28), K='#1a1210';
-  const hs=L.hs, cx=32, cy=31, rx=L.faceW||13, long=hs==='long'||hs==='dreads', framed=long||hs==='bob';
+  const hs=L.hs, cx=32, cy=31, rx=L.faceW||13, long=hs==='long'||hs==='dreads', framed=long||hs==='bob'||hs==='shoulder';
   const hw=y=>{ const d=(y-cy)/(y<cy?15:16); if(Math.abs(d)>1) return -1; return y<cy ? rx*Math.pow(1-Math.pow(Math.abs(d),2.6),1/2.6) : rx*Math.sqrt(1-d*d)*(1-.12*d); };
   const inFace=(x,y)=>{ const w=hw(y); return w>=0 && Math.abs(x+.5-cx)<=w; };
   const dx=x=>x+.5-cx;
@@ -358,11 +358,11 @@ function drawPortrait(key,idx){
            : hs==='curly' ? (x=>19+Math.pow(dx(x)/13,2)*5+(x%3?0:1)) : (x=>18+Math.pow(dx(x)/13,2)*5);
   const hcol=(x,y)=>{ if(L.hairL && y>44) return (x+y)%5?L.hairL:shade(L.hairL,-20); const u=(x-26)/11, v=(y-14)/6, r=u*u+v*v;
     if(r>.62&&r<.95&&x<33&&x>20) return hrH; if(dx(x)>rx+1||(dx(x)>rx*.6&&y<22)) return hrS; if(y>20&&(x+Math.floor(y/6))%5===0) return hrS; return hr; };
-  const bottom = hs==='bob' ? 47 : 63;
+  const bottom = hs==='bob' ? 47 : hs==='shoulder' ? 53 : 63;
   // hair or scarf behind the head
   if(framed) fill((x,y)=>y>=12 && y<=bottom && (y<=44||Math.abs(dx(x))>=rx-3) && (Math.abs(dx(x))<=rx+5 && (y>30 || Math.pow(dx(x)/(rx+5),2)+Math.pow((y-30)/20,2)<=1)),
     (x,y)=> hs==='dreads' ? (((x>>1)%2)?hrS:(y%5?hr:hrH)) : y>44&&L.hairL ? L.hairL : hrS);
-  if(hs==='hijab') fill((x,y)=>Math.pow(dx(x)/20,2)+Math.pow((y-36)/27,2)<=1, (x,y)=>(dx(x)>8||(y>40&&Math.abs(dx(x)+6)<1))?hrS:hr);
+  if(hs==='hijab') fill((x,y)=>Math.pow(dx(x)/19,2)+Math.pow((y-31)/21,2)<=1, (x,y)=>(dx(x)>8||(y>40&&Math.abs(dx(x)+6)<1))?hrS:hr);
   // neck
   fill((x,y)=>Math.abs(dx(x))<=5 && y>=40 && y<=56, (x,y)=> y<48||dx(x)>2 ? skS : sk);
   // clothes
@@ -395,8 +395,9 @@ function drawPortrait(key,idx){
     if(hs==='swept') fill((x,y)=>Math.pow((x-31)/11,2)+Math.pow((y-12.5)/4.5,2)<=1, hcol);
     if(hs==='curly') for(let k=0;k<9;k++){ const a=Math.PI*(k/8), x=cx-Math.cos(a)*(rx+5), y=27-Math.sin(a)*20; fill((px,py)=>Math.pow(px-x,2)+Math.pow(py-y,2)<=5, hcol); }
     if(framed) fill((x,y)=>inFace(x,y)&&y>=hl(x)&&y<(long?46:43)&&Math.abs(dx(x))>hw(y)-2.5, hcol);
-    if(framed) fill((x,y)=>!inFace(x,y)&&y>=24&&y<=bottom&&Math.abs(dx(x))>6&&Math.abs(dx(x))<=rx+5&&(y<48||long), hcol);
+    if(framed) fill((x,y)=>!inFace(x,y)&&y>=24&&y<=bottom&&Math.abs(dx(x))>6&&Math.abs(dx(x))<=rx+5&&(y<48||long||hs==='shoulder'), hcol);
   }
+  if(hs==='hijab') fill((x,y)=>y<26&&inFace(x,y)&&!inFace(x,y-2), '#2b2236');
   // eyes, brows, nose
   const ey=30, iris=L.iris||'#4a2e1e', browC=hs==='bald'?'#7a6450':shade(hr,hr>'#9'?-60:-8);
   for(const [x0,outer] of [[cx-9,-1],[cx+4,5]]){
@@ -448,8 +449,9 @@ function drawChar(key,x,y,mode,t,o={}){
   if(o.shadow!==false){ ctx.fillStyle='rgba(0,0,0,.2)'; ctx.fillRect(gx+3,Math.round((o.groundY??y)*2)-1,18,2); }
   // hair that falls behind the body
   if(hs==='long'||hs==='dreads'){ B(2,5,20,25,hair); B(3,30,18,2,hairD); if(L.hairL) B(2,22,20,8,L.hairL); }
+  if(hs==='shoulder'){ B(2,5,20,17,hair); B(3,22,18,1,hairD); }
   if(hs==='bob') B(2,5,20,14,hair);
-  if(hs==='hijab') B(2,2,20,30,hair);
+  if(hs==='hijab'){ B(2,2,20,19,hair); B(4,20,16,3,hair); }
   // legs: thigh, shin, shoe
   const leg=(hx,dx,up,col)=>{ P(hx,34,4,4,col); P(hx+Math.round(dx/2),37,4,2,col); P(hx+dx,38-up,4,4,col); P(hx+dx-1,42-up,6,2,shoes); P(hx+dx-1,43-up,6,1,shade(shoes,-45)); };
   if(mode==='run'){ const F=[[[7,-3,0],[13,3,0]],[[9,0,0],[12,1,3]],[[8,3,0],[12,-3,0]],[[9,1,3],[12,0,0]]][f]; leg(...F[0],pantsD); leg(...F[1],pants); }
@@ -480,13 +482,14 @@ function drawChar(key,x,y,mode,t,o={}){
   B(3,10,1,4,sk); B(20,10,1,4,sk);
   B(4,5,16,12,sk); B(5,17,14,1,sk); B(7,18,10,1,shade(sk,-10)); B(19,7,1,10,shade(sk,-14));
   if(hs==='bald'){ B(6,2,12,1,sk); B(4,3,16,3,sk); B(8,3,4,1,shade(sk,30)); B(4,7,1,5,'rgba(90,70,60,.45)'); B(19,7,1,5,'rgba(90,70,60,.45)'); }
-  else if(hs==='hijab'){ B(3,1,18,5,hair); B(2,5,3,15,hair); B(19,5,3,15,hair); B(5,18,14,3,hair); B(6,2,6,1,shade(hair,30)); }
+  else if(hs==='hijab'){ B(3,1,18,5,hair); B(2,5,3,14,hair); B(19,5,3,14,hair); B(5,18,14,2,hair); B(6,2,6,1,shade(hair,35)); B(4,8,1,8,shade(hair,22)); B(7,20,10,2,shade(hair,-12)); B(5,5,14,1,'#2b2236'); B(6,17,12,1,shade(hair,-18)); }
   else {
     B(6,0,12,1,hair); B(4,1,16,1,hair); B(3,2,18,4,hair); B(3,6,2,5,hair); B(19,6,2,5,hair); B(7,1,5,1,hairL);
     if(hs==='messy'){ B(5,-1,2,2,hair); B(9,-2,2,3,hair); B(13,-1,3,2,hair); B(17,0,2,2,hair); B(6,6,4,1,hair); B(13,6,3,1,hair); }
     if(hs==='swept'){ B(6,-1,13,2,hair); B(11,-2,7,1,hair); B(5,6,8,1,hair); B(8,-1,4,1,hairL); }
     if(hs==='short') B(5,6,7,1,hair);
     if(hs==='curly'){ for(let k=0;k<6;k++) B(3+k*3,-1+(k%2),3,2,hair); B(3,6,2,7,hair); B(19,6,2,7,hair); for(let k=0;k<5;k++) B(5+k*3,3+(k%2),1,1,hairD); B(6,6,3,1,hair); B(12,6,4,1,hair); }
+    if(hs==='shoulder'){ B(2,6,3,16,hair); B(19,6,3,16,hair); B(11,2,2,3,hairD); B(1,20,2,2,hair); B(21,20,2,2,hair); }
     if(hs==='long'||hs==='dreads'){ B(2,6,3,24,hair); B(19,6,3,24,hair); B(11,2,2,3,hairD);
       if(L.hairL){ B(2,22,3,8,L.hairL); B(19,22,3,8,L.hairL); }
       if(hs==='dreads') for(let k=0;k<5;k++){ B(2+(k%2),8+k*5,2,1,hairD); B(19+(k%2),8+k*5,2,1,hairD); } }
@@ -1052,6 +1055,14 @@ function showReport(){
   $('msg').textContent=MESSAGE;
 }
 
+// Pat's picture on the title screen and in dialogue is her in-game character, head and shoulders
+function spriteHero(key,bg){
+  drawChar(key,-100,-100,'idle',0,{shadow:false,dir:1});   // draws into the character buffer
+  const cut=document.createElement('canvas'); cut.width=34; cut.height=34; cut.getContext('2d').drawImage(charB,11,20,32,32,1,1,32,32); outlined(cut);
+  const c=document.createElement('canvas'); c.width=34; c.height=34; const x=c.getContext('2d'); x.fillStyle=bg; x.fillRect(0,0,34,34); x.drawImage(cut,0,0);
+  return c.toDataURL();
+}
+portraits.pat=spriteHero('pat','#ffcf4a'); portraitImg.pat.src=portraits.pat;
 $('heroPic').src=portraits.pat;
 $('lgBad').src=SP.bot.toDataURL(); $('lgGood').src=SP.coffee.toDataURL(); $('lgPet').src=SP.dog.toDataURL(); $('lgShut').src=SP.shuttle.toDataURL();
 { const ic=document.createElement('link'); ic.rel='icon'; ic.href=portraits.pat; document.head.appendChild(ic); }
