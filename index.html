@@ -885,7 +885,7 @@ function drawLevel(dt){
   circ(W-41,23.5,3.5,'#111111'); R(W-44.5,22.5,7,2,'#ffffff'); R(W-43,23,1,1,'#111'); R(W-40,23,1,1,'#111'); ptext(`${stats.ninjas}/${NINJAS}`,W-35,21,'#fff');
   R(W-104,33,101,14,'rgba(20,22,43,.8)'); ptext('SMASH E',W-100,37,'#ffcf4a');
   for(let i=0;i<3;i++){ ctx.globalAlpha=i<stats.power?1:.25; spr(SP.shuttle,W-46+i*11,34); ctx.globalAlpha=1; }
-  if(li===0 && stageDist<LEN()*.9 && stageT>4.2){ const yy=56;
+  if(li===0 && stageT>4.2 && stageT<9.5 && stageDist<LEN()*.5){ const yy=56;
     R(W/2-118,yy,236,38,'rgba(20,22,43,.88)'); R(W/2-118,yy,236,1,'#ffcf4a'); R(W/2-118,yy+37,236,1,'#ffcf4a');
     ptext('HOLD D OR RIGHT TO RUN',W/2,yy+5,'#ffffff',1,'center');
     ptext('SPACE W UP: JUMP (TWICE = DOUBLE)',W/2,yy+15,'#ffffff',1,'center');
