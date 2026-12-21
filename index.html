@@ -14,6 +14,7 @@ html,body{margin:0;height:100%;background:#0d0f1f;color:var(--ink);font-family:v
 body{display:flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #wrap{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;cursor:pointer;container-type:inline-size}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#txt{position:absolute;inset:0;pointer-events:none;z-index:1;image-rendering:auto}
 .pix{image-rendering:pixelated}
 #mute{position:absolute;right:1.2%;bottom:2.4%;width:5.5cqw;height:5.5cqw;min-width:28px;min-height:28px;border:0.5cqw solid var(--ink);background:var(--cream);font-size:2.4cqw;cursor:pointer;padding:0;line-height:1;z-index:3}
 #musicBtn{position:absolute;right:8%;bottom:2.4%;width:5.5cqw;height:5.5cqw;min-width:28px;min-height:28px;border:0.5cqw solid var(--ink);background:var(--cream);font-size:2.4cqw;cursor:pointer;padding:0;line-height:1;z-index:3}
@@ -87,6 +88,7 @@ button.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 <body>
 <div id="wrap">
   <canvas id="game" width="640" height="360"></canvas>
+  <canvas id="txt"></canvas>
   <div id="dlg"><img id="dlgPic" class="pix" alt=""><div id="dlgBody"><div id="dlgName"></div><div id="dlgText"></div></div><div id="dlgNext">&#9660;</div></div>
   <button id="mute" title="Sound effects on or off" aria-label="Toggle sound effects">FX</button>
   <button id="musicBtn" title="Music on or off" aria-label="Toggle music">&#9835;</button>
@@ -199,12 +201,20 @@ const FONT={A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'11010
 // Canvas text uses the same pixel font as the menus, drawn at real pixels
 // with a dark outline so it reads on any background. One character is 4 units wide.
 function isDark(c){ if(c[0]!=='#') return false; const v=parseInt(c.slice(1),16); return (.2126*(v>>16)+.7152*((v>>8)&255)+.0722*(v&255))/255<.42; }
-function ptext(s,x,y,c,sc=1,align='left'){
-  s=String(s).toUpperCase(); const m=ctx.getTransform(); ctx.setTransform(1,0,0,1,Math.round(m.e),Math.round(m.f));
-  const X=Math.round(x*2), Y=Math.round(y*2), o=Math.max(1,sc);
-  ctx.font=`${8*sc}px "Press Start 2P", monospace`; ctx.textAlign=align; ctx.textBaseline='top';
-  if(!isDark(c)){ ctx.fillStyle='#14162b'; for(let dx=-o;dx<=o;dx+=o) for(let dy=-o;dy<=o;dy+=o) if(dx||dy) ctx.fillText(s,X+dx,Y+dy); }
-  ctx.fillStyle=c; ctx.fillText(s,X,Y); ctx.setTransform(m);
+// Text goes on its own canvas at the screen's real resolution, so letters stay sharp
+// at any window size instead of being stretched with the pixel art. One character is
+// about 4.6 units wide on the 320 grid.
+const TXT=4.6, tcv=document.getElementById('txt'), tctx=tcv.getContext('2d'); let textQ=[];
+function sizeText(){ const r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1; tcv.width=Math.max(1,Math.round(r.width*d)); tcv.height=Math.max(1,Math.round(r.height*d)); }
+sizeText(); addEventListener('resize',sizeText);
+function ptext(s,x,y,c,sc=1,align='left'){ const m=ctx.getTransform(); textQ.push({s:String(s).toUpperCase(),x:x+m.e/m.a,y:y+m.f/m.d,c,sc,align,a:ctx.globalAlpha}); }
+function flushText(){
+  tctx.setTransform(1,0,0,1,0,0); tctx.clearRect(0,0,tcv.width,tcv.height); const k=tcv.width/W;
+  for(const t of textQ){ const size=Math.max(8,Math.round(TXT*t.sc*k)), X=Math.round(t.x*k), Y=Math.round(t.y*k);
+    tctx.font=`${size}px "Press Start 2P", monospace`; tctx.textAlign=t.align; tctx.textBaseline='top'; tctx.globalAlpha=t.a;
+    if(!isDark(t.c)){ tctx.lineJoin='round'; tctx.lineWidth=Math.max(2,Math.round(size/6)); tctx.strokeStyle='#14162b'; tctx.strokeText(t.s,X,Y); }
+    tctx.fillStyle=t.c; tctx.fillText(t.s,X,Y); }
+  tctx.globalAlpha=1; textQ=[];
 }
 const ptextS=ptext;
 if(document.fonts) document.fonts.load('8px "Press Start 2P"');
@@ -721,7 +731,7 @@ function jump(){
   else pat.buffer=.14;
 }
 const QUIPS=['OPTIMISED!','CTR UP!','A/B WINNER','ROAS +12%','CONVERSION!','KPI HIT','SIGNIFICANT!'];
-function say(text,x,y,col='#fff'){ floats.push({text,x,y,life:1,col}); }
+function say(text,x,y,col='#fff'){ floats.push({text,x,y,life:2.2,col}); }
 function puff(x,y,kind,n){ for(let i=0;i<n;i++) parts.push({kind,x:x+rand(-3,3),y:y+rand(-2,2),vx:rand(-25,25),vy:rand(-45,-10),life:rand(.35,.7)}); }
 function hurt(){
   hearts--; stats.hits++; pat.inv=1.4; shake=.3; sfx.hit(); say(pick(['BOUNCE!','FLOPPED','OUCH. NOTED.','OUTLIER!']),pat.x+6,pat.y-34,'#ffb3b3');
@@ -759,7 +769,7 @@ function updateLevel(dt){
   for(const e of ents){ const O=OBS[e.kind]; e.x-=(speed+(O.walk||0))*dt; e.t+=dt;
     if(O.float) e.y=e.baseY+Math.sin(e.t*2+e.phase)*(L.water?12:7);
     if(O.hop) e.y=G-Math.abs(Math.sin(e.t*6))*7;
-    if(!seenKinds.has(e.kind) && e.x<W-10){ seenKinds.add(e.kind); e.label=2.2; }
+    if(!seenKinds.has(e.kind) && e.x<W-10){ seenKinds.add(e.kind); e.label=4; }
     if(e.label) e.label-=dt;
     const k=box(e,O);
     if(!e.hit && !clearing && k.l<pb.r && k.r>pb.l && k.t<pb.b && k.b>pb.t){
@@ -796,7 +806,7 @@ function drawLevel(dt){
   for(const e of ents){ const O=OBS[e.kind], air=O.float||O.fly||(L.water&&e.kind!=='crab'), top=air?e.y-O.h/2:e.y-O.h; spr(O.s,e.x-O.w/2,top);
     if(e.label>0) ptext(O.name,e.x,top-8,'#ff9a9a',1,'center'); }
   const ITEMLABEL={coffee:'ICED COFFEE +10',shuttle:'SHUTTLE = +1 SMASH',treat:null,pet:'FRIENDLY! +1 HEART'};
-  for(const it of items){ const key=it.type==='treat'||it.type==='pet'?it.sp+li:it.sp; if(!seenItems.has(key) && it.x<W-10){ seenItems.add(key); it.label=2.4; } }
+  for(const it of items){ const key=it.type==='treat'||it.type==='pet'?it.sp+li:it.sp; if(!seenItems.has(key) && it.x<W-10){ seenItems.add(key); it.label=4.5; } }
   for(const it of items){ const s=SP[it.sp], y=it.y+Math.sin(it.t*4), gl=.22+.12*Math.sin(clock*5+it.t);
     if(it.label>0){ it.label-=dt; ptext(ITEMLABEL[it.type]||TREATS[it.sp].replace('!',' +25'),it.x,y-s.h/2-(it.type==='pet'?18:9),'#a8f5a8',1,'center'); }
     circ(it.x,y,Math.max(s.w,s.h)/2+2,`rgba(255,250,210,${gl})`); spr(s,it.x-s.w/2,y-s.h/2);
@@ -820,20 +830,20 @@ function drawLevel(dt){
   circ(W-41,23.5,3.5,'#111111'); R(W-44.5,22.5,7,2,'#ffffff'); R(W-43,23,1,1,'#111'); R(W-40,23,1,1,'#111'); ptext(`${stats.ninjas}/${NINJAS}`,W-35,21,'#fff');
   R(W-104,33,101,14,'rgba(20,22,43,.8)'); ptext('SMASH E',W-100,37,'#ffcf4a');
   for(let i=0;i<3;i++){ ctx.globalAlpha=i<stats.power?1:.25; spr(SP.shuttle,W-46+i*11,34); ctx.globalAlpha=1; }
-  if(li===0 && stageDist<LEN()*.9 && (stageT>2.6||stageDist>0)){ const yy=56;
+  if(li===0 && stageDist<LEN()*.9 && stageT>4.2){ const yy=56;
     R(W/2-118,yy,236,38,'rgba(20,22,43,.88)'); R(W/2-118,yy,236,1,'#ffcf4a'); R(W/2-118,yy+37,236,1,'#ffcf4a');
     ptext('HOLD D OR RIGHT TO RUN',W/2,yy+5,'#ffffff',1,'center');
     ptext('SPACE W UP: JUMP (TWICE = DOUBLE)',W/2,yy+15,'#ffffff',1,'center');
     ptext('E: SMASH   RED EYEBROWS = ENEMY',W/2,yy+25,'#ffcf4a',1,'center'); }
-  if(stageT<2.4){ const yy=Math.round(56-Math.max(0,.25-stageT)*80);
+  if(stageT<4.2){ const yy=Math.round(56-Math.max(0,.25-stageT)*80);
     R(W/2-104,yy,208,38,'rgba(20,22,43,.88)'); R(W/2-104,yy,208,1,'#ffcf4a'); R(W/2-104,yy+37,208,1,'#ffcf4a');
     ptext('NOW ARRIVING',W/2,yy+5,'#ffcf4a',1,'center'); ptext(L.name,W/2,yy+14,'#ffffff',L.name.length>12?1:2,'center'); ptext(L.quip,W/2,yy+28,'#d9def5',1,'center'); }
-  if(stamp && stamp.t<2){ const cx=40, cy=112, j=stamp.t<.12?1.5:0;
+  if(stamp && stamp.t<3.5){ const cx=40, cy=112, j=stamp.t<.12?1.5:0;
     circ(cx+j,cy,22,'#d33b33'); circ(cx+j,cy,20,'#fff8ec'); circ(cx+j,cy,18.5,'#d33b33'); circ(cx+j,cy,17.5,'#fff8ec');
     ptext('VISITED',cx+j,cy-10,'#d33b33',1,'center'); ptext(stamp.name,cx+j,cy-3,'#d33b33',1,'center'); ptext('+100',cx+j,cy+5,'#d33b33',1,'center'); }
 }
 function bubble(c,y){
-  const P=PEOPLE[c.key], w=Math.max(P.name.length+10,P.line.length)*4+26, h=20, top=y-22-h-6, bx=Math.max(3,Math.min(W-w-3,c.x-w/2));
+  const P=PEOPLE[c.key], w=Math.max(P.name.length+10,P.line.length)*TXT+26, h=20, top=y-22-h-6, bx=Math.max(3,Math.min(W-w-3,c.x-w/2));
   R(bx-1,top-1,w+2,h+2,'#14162b'); R(bx,top,w,h,'#fff8ec'); R(c.x-2.5,top+h,5,1.5,'#fff8ec'); R(c.x-1.5,top+h+1.5,3,1.5,'#fff8ec');
   ctx.drawImage(portraitImg[c.key],bx+2,top+2,16,16);
   ptext(P.name+'  TEAMMATE',bx+21,top+4,'#e2453c'); ptext(P.line,bx+21,top+12,'#14162b');
@@ -858,7 +868,7 @@ function drawParts(dt){
   parts=parts.filter(q=>q.life>0 && q.y<H+4 && q.y>-8 && q.x>-6);
 }
 function drawFloats(dt){
-  for(const f of floats){ if(state==='level'){ f.y-=16*dt; f.life-=dt; } if(f.life>.15||Math.floor(f.life*20)%2) ptextS(f.text,f.x,f.y,f.col,1,'center'); }
+  for(const f of floats){ if(state==='level'){ f.y-=8*dt; f.life-=dt; } if(f.life>.3||Math.floor(f.life*12)%2) ptextS(f.text,f.x,f.y,f.col,1,'center'); }
   floats=floats.filter(f=>f.life>0);
 }
 
@@ -962,6 +972,7 @@ function frame(ts){
   else if(state==='over'){ drawLevel(0); }
   else if(state==='finale'){ drawFinale(dt); if(sceneT>1.8 && !dlg && !finaleStarted){ finaleStarted=true; startDialog(FINALE,showReport); } }
   ctx.restore();
+  flushText();
   if(flash>0){ flash-=dt; ctx.setTransform(2,0,0,2,0,0); R(0,0,W,H,`rgba(255,255,255,${Math.max(0,flash*2)})`); }
   requestAnimationFrame(frame);
 }
