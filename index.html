@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pat's Ninja Quest</title>
+<meta name="claude:search" content="A pixel-art platform runner made as a Secret Santa gift. You run, jump and stomp data-themed villains across eleven travel destinations, collect iced coffee and local treats, take a photo at each landmark and finish with a score report. Retro 8-bit style game with chiptune music.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -168,6 +169,8 @@ button.big.alt{background:var(--teal)}
 
 <script>
 // ---------------------------------------------------------------
+// Link used by the Share score button.
+const SHARE_URL = 'https://claude.ai/artifact/CFLHeCtMfvXwR4mqFUhh2W';
 // Edit this to change the card at the end of the game.
 const MESSAGE = "Merry Christmas, Pat! Thanks for all the data, the laughs, the pool nights and the gyoza this year. Here's to more passport stamps in 2027.";
 // ---------------------------------------------------------------
@@ -1065,10 +1068,11 @@ function press(){
 }
 $('startBtn').onclick=startGame;
 $('shareBtn').onclick=async()=>{
-  const text=`I finished Pat's Ninja Quest in ${fmtTime(stats.time)} with ${stats.score} points and spotted ${stats.ninjas}/${NINJAS} ninjas. Can you beat it?`, url=location.href.split('?')[0].split('#')[0];
-  try{ if(navigator.share){ await navigator.share({title:"Pat's Ninja Quest",text,url}); return; }
-    await navigator.clipboard.writeText(`${text} ${url}`); $('shareBtn').textContent='COPIED!'; }
-  catch(e){ if(e&&e.name==='AbortError') return; $('shareBtn').textContent='COPY FAILED'; }
+  const text=`I finished Pat's Ninja Quest in ${fmtTime(stats.time)} with ${stats.score} points and spotted ${stats.ninjas}/${NINJAS} ninjas. Can you beat it?`, msg=SHARE_URL?`${text} ${SHARE_URL}`:text;
+  try{ if(navigator.share){ await navigator.share({title:"Pat's Ninja Quest",text:msg}); return; } }
+  catch(e){ if(e&&e.name==='AbortError') return; }   // share sheet refused: fall back to copying
+  try{ await navigator.clipboard.writeText(msg); $('shareBtn').textContent='COPIED!'; }
+  catch(e){ $('shareBtn').textContent='COPY FAILED'; }
   setTimeout(()=>$('shareBtn').textContent='SHARE SCORE',2000);
 };
 $('againBtn').onclick=()=>{ album=[]; hideAll(); reportShown=false; finaleStarted=false; confetti=[]; ['bCoffee','bShuttle','bDog','bBounce'].forEach(b=>$(b).style.width='0'); stats=fresh(); li=0; go('board'); };
