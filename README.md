@@ -13,6 +13,8 @@ Open `index.html` in a browser.
 - E or Shift: SMASH, which fires a shuttlecock. Shuttlecocks you collect refill it.
 - On a phone: tap to jump, hold the arrow buttons to run, and use the SMASH button.
 
+At the end of each country Pat reaches a famous landmark, poses for a photo and gets a little tune for that country. The photos fill an album in the final report.
+
 Points: coffee 10, local treat 25, shuttlecock 15, teammate spotted 20, enemy stomped or smashed 50, friendly animal 100, country finished 100. The best score is kept in the browser. Dying restarts the current country.
 
 Music and sound effects have separate buttons in the bottom right. The music is generated as it plays: a minute-long chord form in a different key for each country.

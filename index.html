@@ -67,6 +67,10 @@ button.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 .polaroid:nth-child(1){transform:rotate(-3deg)}.polaroid:nth-child(2){transform:rotate(2deg)}.polaroid:nth-child(3){transform:rotate(-1.5deg)}
 .team{display:flex;justify-content:center;gap:10px 6px;flex-wrap:wrap;margin:6px 0 16px}
 .team figure{margin:0;font-size:8px;line-height:1.5}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:4px 0 18px}
+.album figure{margin:0;background:#fff;border:3px solid var(--ink);padding:6px 6px 8px;font-size:8px;line-height:1.6}
+.album img{width:100%;display:block;image-rendering:pixelated;margin-bottom:6px}
+.album figure:nth-child(odd){transform:rotate(-1.5deg)}.album figure:nth-child(even){transform:rotate(1.5deg)}
 .teamh{font-size:10px;margin:8px 0 10px;font-weight:normal;color:#7a7f99}
 .team figure{width:84px}
 .team img{width:52px;height:52px;border:3px solid var(--ink);display:block;margin:0 auto 5px}
@@ -136,6 +140,8 @@ button.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
     <div class="polaroid sq"><img src="assets/photo1.jpg" alt="" style="object-position:50% 20%"><span>THE LEGEND</span></div>
     <div class="polaroid"><img src="assets/gyoza.jpg" alt=""><span>GYOZA NIGHT</span></div>
   </div>
+  <h3 class="teamh">PHOTO ALBUM</h3>
+  <div class="album" id="album"></div>
   <div class="kpis">
     <div class="kpi"><b id="kScore">0</b><small>SCORE<br><span id="kBest"></span></small></div>
     <div class="kpi"><b id="kCoffee">0</b><small>ICED COFFEES</small></div>
@@ -588,6 +594,9 @@ function skyFor(cols){
 let AC=null, muted=false;
 function audioOn(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){} }
 function audio(){ audioOn(); if(muted) return null; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); return AC; }catch(e){ return null; } }
+function noise(dur,vol,hp=1000,delay=0){ const A=audio(); if(!A) return; const t=A.currentTime+delay, n=Math.floor(A.sampleRate*dur), b=A.createBuffer(1,n,A.sampleRate), d=b.getChannelData(0);
+  for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n); const src=A.createBufferSource(), f=A.createBiquadFilter(), g=A.createGain();
+  src.buffer=b; f.type='highpass'; f.frequency.value=hp; g.gain.value=vol; src.connect(f).connect(g).connect(A.destination); src.start(t); }
 function tone(f1,f2,dur,type='square',vol=.06,delay=0){
   const A=audio(); if(!A) return; const t=A.currentTime+delay, o=A.createOscillator(), g=A.createGain();
   o.type=type; o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(f2,t+dur);
@@ -596,6 +605,17 @@ function tone(f1,f2,dur,type='square',vol=.06,delay=0){
 const sfx={ jump:()=>tone(330,660,.1,'square',.04), swim:()=>tone(260,420,.1,'triangle',.06), coffee:()=>tone(988,1319,.08,'square',.04),
   shuttle:()=>{ tone(660,1760,.14,'square',.04); tone(1760,2093,.08,'square',.03,.1); }, dog:()=>{ tone(700,900,.09,'triangle',.08); tone(900,1250,.1,'triangle',.08,.1); },
   hit:()=>tone(200,60,.28,'sawtooth',.06), stomp:()=>{ tone(500,180,.12,'square',.06); tone(900,1400,.08,'square',.04,.08); }, cheer:()=>[784,988,1175].forEach((f,i)=>tone(f,f,.1,'triangle',.06,i*.07)), blip:()=>tone(880,880,.03,'square',.02), stamp:()=>{ tone(150,60,.2,'square',.08); [523,659,784,1047].forEach((f,i)=>tone(f,f,.12,'square',.04,.14+i*.08)); },
+  shutter:()=>{ noise(.05,.25,4000); tone(1800,1200,.04,'square',.03,.06); noise(.04,.18,3000,.08); },
+  jingle:(i)=>{ const J=[[76,79,81,83,88],[64,65,69,71,76],[67,69,72,74,79],[62,65,67,70,74],[60,62,65,67,69,72],[72,71,72,74,76,79],[67,72,76,72,79],[72,76,79,84,79,84],[67,72,76,74,79],[60,64,67,70,72,76],[72,76,79,84,88]][i]||[72,76,79];
+    const f=n=>440*Math.pow(2,(n-69)/12), typ=i===10?'sine':i===5?'sawtooth':'triangle';
+    J.forEach((n,k)=>tone(f(n),f(n)*(i===10?1.06:1),.22,typ,i===5?.025:.06,k*.13)); if(i===2) tone(110,90,1.2,'sine',.08); },
+  yay:()=>{ const A=audio(); if(!A) return; const t=A.currentTime;
+    for(let v=0;v<6;v++){ const o=A.createOscillator(), bp=A.createBiquadFilter(), g=A.createGain(), f0=240+Math.random()*180, st=t+Math.random()*.08;
+      o.type='sawtooth'; o.frequency.setValueAtTime(f0,st); o.frequency.linearRampToValueAtTime(f0*1.45,st+.25); o.frequency.linearRampToValueAtTime(f0*1.2,st+.9);
+      bp.type='bandpass'; bp.frequency.setValueAtTime(700,st); bp.frequency.linearRampToValueAtTime(1200,st+.3); bp.Q.value=3;
+      g.gain.setValueAtTime(.0001,st); g.gain.linearRampToValueAtTime(.05,st+.08); g.gain.exponentialRampToValueAtTime(.0001,st+1);
+      o.connect(bp).connect(g).connect(A.destination); o.start(st); o.stop(st+1.05); }
+    for(let k=0;k<14;k++) noise(.03,.12,2500,.2+Math.random()*1.1); },
   win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,f,.18,'square',.045,i*.12)) };
 // ---------- music: a long, soft soundtrack, generated as it plays ----------
 // Four chord progressions in an 8-section form (about a minute), a different key in
@@ -609,7 +629,7 @@ function rng(seed){ return ()=>{ seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^se
 function mnote(f,t,dur,type,vol){ const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.value=f;
   g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(vol,t+.03); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+dur+.05); }
 function musicMood(){
-  if(state==='level'||state==='over') return {key:[60,62,65,67,57,64,60,62,65,67,57][Math.min(li,10)], tempo:.24, mel:true};
+  if(state==='level'||state==='over'||state==='photo') return {key:[60,62,65,67,57,64,60,62,65,67,57][Math.min(li,10)], tempo:.24, mel:true};
   if(state==='finale') return {key:65, tempo:.23, mel:true};
   return {key:60, tempo:.3, mel:false};
 }
@@ -683,7 +703,7 @@ const talking = k => !!dlg && dlg.lines[dlg.i][0]===k;
 
 // ---------- flow ----------
 function go(s){ state=s; sceneT=0; }
-function startGame(){ stats=fresh(); li=0; pat.x=-10; introDone=false; exiting=false; finaleStarted=false; reportShown=false; go('intro'); hideAll(); audio(); }
+function startGame(){ album=[]; stats=fresh(); li=0; pat.x=-10; introDone=false; exiting=false; finaleStarted=false; reportShown=false; go('intro'); hideAll(); audio(); }
 // The whole trip is one run: each country flows into the next. Dying restarts the current country.
 function newCountry(){
   const L=LEVELS[li]; stageDist=0; stageT=0; finishing=false; clearing=false; nextSpawn=120;
@@ -695,6 +715,32 @@ function setupLevel(){
   const L=LEVELS[li]; hearts=3; parts=[]; floats=[];
   pat.x=48; pat.moving=false; pat.dir=1; pat.vy=0; pat.inv=0; pat.jumps=0; pat.buffer=0; pat.y=L.water?G-40:G; pat.onGround=!L.water;
   newCountry(); go('level'); flash=.4;
+}
+// ---------- the photo stop at each landmark ----------
+const SPOTS=['MOUNT FUJI','KOFUKU-JI PAGODA','VICTORIA HARBOUR','HA LONG BAY','N SEOUL TOWER','EIFFEL TOWER','THE SWISS ALPS',"ST PETER'S + COLOSSEUM",'LAKE LOUISE','STATUE OF LIBERTY','THE CORAL REEF'];
+let album=[], photoT=0, photoImg=null;
+function takePhoto(L){
+  // render a clean frame (no HUD or text) with Pat posing, and keep it as the photo
+  ctx.setTransform(2,0,0,2,0,0); drawLevelBg(L);
+  for(const c of cams) drawChar(c.key,c.x,L.water?G-70:G-3,L.water?'swim':'cheer',clock,{goggles:L.water,groundY:G-3,shadow:!L.water});
+  drawChar('pat',pat.x,pat.y,L.water?'swim':'cheer',.1,{dir:1,goggles:L.water,groundY:L.water?pat.y:G});
+  const c=document.createElement('canvas'); c.width=320; c.height=180; const x=c.getContext('2d'); x.imageSmoothingEnabled=false; x.drawImage(cv,80,36,480,270,0,0,320,180);
+  textQ=[]; photoImg=c; album.push({src:c.toDataURL(),cap:SPOTS[li],place:L.name});
+  photoT=0; flash=.6; sfx.shutter(); go('photo');
+}
+function updatePhoto(dt){
+  const before=photoT; photoT+=dt;
+  if(before<.45 && photoT>=.45){ sfx.jingle(li); sfx.yay(); }
+  if(photoT>3.2){ const L=LEVELS[li]; stats.score+=100; stamp={name:L.stamp,t:0}; li++;
+    if(li>=LEVELS.length){ go('flight'); return; }
+    newCountry(); flash=.35; go('level'); }
+}
+function drawPhotoCard(){
+  const k=Math.min(1,Math.max(0,(photoT-.2)/.3)), w=132, h=96, px=W/2-w/2, py=Math.round(190-(190-34)*(1-Math.pow(1-k,3)));
+  R(px+3,py+3,w,h,'rgba(0,0,0,.35)'); R(px-1,py-1,w+2,h+2,'#14162b'); R(px,py,w,h,'#fdfdf8');
+  ctx.drawImage(photoImg,px+6,py+6,w-12,(w-12)*9/16);
+  ptext(SPOTS[li],W/2,py+h-20,'#14162b',1,'center'); ptext(LEVELS[li].stamp+' . DEC 2026',W/2,py+h-11,'#8a8f9c',1,'center');
+  if(photoT<1.2) ptext('SNAP!',W/2,py-12,'#ffffff',2,'center');
 }
 function addScore(n,x,y,label,col='#ffe27a'){ stats.score+=n; say(label?`${label} +${n}`:`+${n}`,x,y,col); }
 function addItem(type,x,y,sp){ items.push({type,x,y,sp:sp||type,t:Math.random()*6}); stats[type+'Seen']++; }
@@ -755,13 +801,9 @@ function updateLevel(dt){
     else if(p.onGround){ p.onGround=false; p.coyote=.08; } }
   nextSpawn-=speed*dt; if(nextSpawn<=0 && stageDist<LEN()-140){ spawn(); nextSpawn=rand(105,175)*(speed/95)*(L.water?1.15:1); }
   if(stamp) stamp.t+=dt;
-  if(stageDist>=LEN()){
-    stats.score+=100; stamp={name:L.stamp,t:0}; sfx.stamp(); li++;
-    if(li>=LEVELS.length){ go('flight'); return; }
-    newCountry(); flash=.35; return;
-  }
+  if(stageDist>=LEN()){ takePhoto(L); return; }
   const CL=L.cameos;
-  if(camIdx<CL.length && stageDist>=LEN()*(camIdx+1)/(CL.length+1) && !ents.some(e=>e.x>W-80) && !cams.some(c=>c.x>W-150)){ cams.push({key:CL[camIdx],x:W+14,cheered:false}); camIdx++; nextSpawn=Math.max(nextSpawn,120); }
+  if(camIdx<CL.length && stageDist>=LEN()*.62*(camIdx+1)/(CL.length+.5) && !ents.some(e=>e.x>W-80) && !cams.some(c=>c.x>W-150)){ cams.push({key:CL[camIdx],x:W+14,cheered:false}); camIdx++; nextSpawn=Math.max(nextSpawn,120); }
   for(const c of cams){ c.x-=speed*dt; if(!c.cheered && c.x<p.x+46){ c.cheered=true; stats.ninjas++; stats.score+=20; sfx.cheer(); } }
   cams=cams.filter(c=>c.x>-40);
   const pb={l:p.x-4,r:p.x+4,t:p.y-21,b:p.y-1};
@@ -792,7 +834,7 @@ function updateLevel(dt){
 // ---------- drawing: level ----------
 function drawLevelBg(L){
   ctx.drawImage(skyFor(L.sky),0,0,W,G);
-  FAR[L.far](Math.round(W*.72-stageDist*.07));
+  FAR[L.far](Math.round(W*.56+Math.max(0,1-stageDist/LEN())*W*.5));
   const off=worldDist*.4, P=L.period; for(let i=Math.floor(off/P)-1;;i++){ const x=Math.round(i*P-off); if(x>W) break; MID[L.mid](x,i); }
   if(!L.water){ R(0,G-9,W,9,shade(L.ground,14)); R(0,G-9,W,1,shade(L.ground,-18)); }
   R(0,G,W,2,L.top); R(0,G+2,W,H-G-2,L.ground);
@@ -813,9 +855,10 @@ function drawLevel(dt){
     if(it.type==='pet') spr(SP.heart,it.x-SP.heart.w/2,y-s.h/2-9+Math.sin(clock*4)); }
   for(const sh of shots){ ctx.save(); ctx.translate(q(sh.x),q(sh.y)); ctx.rotate(Math.PI/2); spr(SP.shuttle,-SP.shuttle.w/2,-SP.shuttle.h/2); ctx.restore(); R(sh.x-12,sh.y-.5,8,1,'rgba(255,255,255,.6)'); }
   if(!(pat.inv>0 && Math.floor(pat.inv*14)%2===0)){
-    const mode=L.water?'swim':(!pat.onGround?'jump':pat.moving?'run':'idle');
+    const mode=L.water?'swim':state==='photo'?'cheer':(!pat.onGround?'jump':pat.moving?'run':'idle');
     drawChar('pat',pat.x,pat.y,mode,clock,{dir:pat.dir>0?1:0,goggles:L.water,groundY:L.water?pat.y:G});
   }
+  if(state==='photo') return;   // the polaroid gets the screen to itself
   spawnWeather(L.weather,dt); drawParts(dt); drawFloats(dt);
   for(const c of cams) if(c.x<W-4 && c.x>-12) bubble(c,camY());
   for(let i=0;i<3;i++) spr(i<hearts?SP.heart:SP.heartE,4+i*10,5);
@@ -955,7 +998,7 @@ function frame(ts){
   dlgUpdate(dt);
   ctx.setTransform(2,0,0,2,0,0);
   const LL=LEVELS[Math.min(li,LEVELS.length-1)];
-  outlineCol = (state==='level'||state==='over') ? (LL.dark?'#fff8ec':'#14162b') : (state==='finale'||state==='board') ? '#fff8ec' : '#14162b';
+  outlineCol = (state==='level'||state==='over'||state==='photo') ? (LL.dark?'#fff8ec':'#14162b') : (state==='finale'||state==='board') ? '#fff8ec' : '#14162b';
   $('smashBtn').style.display = state==='level' ? 'block' : 'none';
   for(const b of ['touchL','touchR']) $(b).style.display = state==='level' && COARSE ? 'block' : 'none';
   ctx.save();
@@ -968,8 +1011,9 @@ function frame(ts){
   }
   else if(state==='board'){ drawBoard(); if(sceneT>6) go('flight'); }
   else if(state==='flight'){ drawFlight(sceneT); if(sceneT>2.2){ if(li>=LEVELS.length){ pat.x=-10; go('finale'); } else setupLevel(); } }
-  else if(state==='level'){ updateLevel(dt); if(state==='level'||state==='over') drawLevel(dt); else drawBoard(); }
+  else if(state==='level'){ updateLevel(dt); if(state==='level'||state==='over'||state==='photo') drawLevel(dt); else drawBoard(); }
   else if(state==='over'){ drawLevel(0); }
+  else if(state==='photo'){ updatePhoto(dt); if(state==='photo'){ drawLevel(0); drawPhotoCard(); } }
   else if(state==='finale'){ drawFinale(dt); if(sceneT>1.8 && !dlg && !finaleStarted){ finaleStarted=true; startDialog(FINALE,showReport); } }
   ctx.restore();
   flushText();
@@ -979,6 +1023,7 @@ function frame(ts){
 requestAnimationFrame(frame);
 
 function showReport(){
+  $('album').innerHTML=album.map(p=>`<figure><img src="${p.src}" alt="">${p.cap}<br><span style="color:#8a8f9c">${p.place}</span></figure>`).join('');
   reportShown=true; sfx.win(); show('end');
   const pc=(a,b)=>b?Math.round(a/b*100):100, rc=pc(stats.coffee,stats.coffeeSeen), rs=pc(stats.shuttle,stats.shuttleSeen), rd=pc(stats.pet,stats.petSeen);
   let best=0; try{ best=Math.max(stats.score,+localStorage.getItem('patNinjaBest')||0); localStorage.setItem('patNinjaBest',best); }catch(e){ best=stats.score; }
@@ -1006,7 +1051,7 @@ function press(){
   if(state==='level') jump();
 }
 $('startBtn').onclick=startGame;
-$('againBtn').onclick=()=>{ hideAll(); reportShown=false; finaleStarted=false; confetti=[]; ['bCoffee','bShuttle','bDog','bBounce'].forEach(b=>$(b).style.width='0'); stats=fresh(); li=0; go('board'); };
+$('againBtn').onclick=()=>{ album=[]; hideAll(); reportShown=false; finaleStarted=false; confetti=[]; ['bCoffee','bShuttle','bDog','bBounce'].forEach(b=>$(b).style.width='0'); stats=fresh(); li=0; go('board'); };
 $('retryBtn').onclick=()=>{ stats={...snapshot,retries:snapshot.retries+1,time:stats.time}; hideAll(); setupLevel(); };
 $('mute').onclick=e=>{ e.stopPropagation(); muted=!muted; $('mute').classList.toggle('off',muted); };
 $('musicBtn').onclick=e=>{ e.stopPropagation(); musicOn=!musicOn; $('musicBtn').classList.toggle('off',!musicOn); audioOn(); };
